@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config';
+const crumbs = [{ name: 'Contact', href: '/contact/' }];
+const ways = [
+  { icon: 'snapchat', title: 'Snapchat', text: `@${site.socials.snapchat.handle}`, href: site.socials.snapchat.url, cta: 'Ajouter sur Snapchat' },
+  { icon: 'tiktok', title: 'TikTok', text: `@${site.socials.tiktok.handle}`, href: site.socials.tiktok.url, cta: 'Voir sur TikTok' },
+  { icon: 'mail', title: 'E-mail', text: site.contactEmail, href: `mailto:${site.contactEmail}`, cta: 'Nous écrire' },
+];
+---
+<Base title="Contact" description="Contactez Dubai Elixir sur Snapchat, TikTok ou par e-mail pour un conseil ou le suivi de votre commande." crumbs={crumbs}>
+  <PageHero kicker="Contact" title="Parlons de votre <em class='gold'>rituel</em>" lead="Un conseil sur le bon élixir, une question sur une commande : le plus rapide reste Snapchat." crumbs={crumbs} />
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap tiles">
+      {ways.map((w) => (
+        <a class="tile" href={w.href} target={w.href.startsWith('http') ? '_blank' : undefined} rel={w.href.startsWith('http') ? 'noopener' : undefined}>
+          <div class="tile__icon"><Icon name={w.icon} /></div>
+          <h2 class="h3">{w.title}</h2>
+          <p>{w.text}</p>
+          <span class="link" style="justify-self:start;margin-top:8px">{w.cta} <Icon name="arrow" width="16" height="16" /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

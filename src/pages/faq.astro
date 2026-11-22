@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import { products, generalFaq } from '../data/products';
+import { faqSchema } from '../lib/schema';
+
+const crumbs = [{ name: 'Questions fréquentes', href: '/faq/' }];
+const groups = [
+  { title: 'Les élixirs en général', items: generalFaq },
+  ...products.map((p) => ({ title: p.name, items: p.faq })),
+];
+---
+<Base
+  title="Questions fréquentes : huile de pousse cheveux et barbe"
+  description="Résultats, fréquence, dosage, livraison : les réponses aux questions sur les élixirs de pousse et de soin Dubai Elixir."
+  crumbs={crumbs}
+  schema={[faqSchema(groups.flatMap((g) => g.items))]}
+>
+  <PageHero kicker="Aide" title="Questions fréquentes" lead="Vous ne trouvez pas votre réponse ? Écrivez-nous, nous répondons vite." crumbs={crumbs} />
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap wrap--narrow" style="display:grid;gap:56px">
+      {groups.map((g) => (
+        <div data-reveal>
+          <h2 class="h3" style="margin-bottom:18px">{g.title}</h2>
+          <Faq items={g.items} />
+        </div>
+      ))}
+      <p style="text-align:center"><a class="btn" href="/contact/">Nous contacter</a></p>
+    </div>
+  </section>
+</Base>

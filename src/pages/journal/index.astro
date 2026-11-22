@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+
+const posts = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date);
+const crumbs = [{ name: 'Journal', href: '/journal/' }];
+const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base
+  title="Journal : conseils pousse, barbe et cheveux"
+  description="Guides et conseils Dubai Elixir pour faire pousser sa barbe, entretenir ses cheveux et bien choisir son huile parfumée."
+  crumbs={crumbs}
+>
+  <PageHero kicker="Le journal" title="Conseils <em class='gold'>pousse</em>, barbe et cheveux" lead="Des guides courts et concrets, écrits pour être appliqués le soir même." crumbs={crumbs} />
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap tiles">
+      {posts.map((p) => (
+        <a class="tile" href={`/journal/${p.id}/`} data-reveal>
+          <span class="kicker">{p.data.category} · {p.data.readingTime} min</span>
+          <h2 class="h3">{p.data.title}</h2>
+          <p>{p.data.description}</p>
+          <p style="font-size:.86rem"><time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time></p>
+          <span class="link" style="justify-self:start;margin-top:6px">Lire l’article <Icon name="arrow" width="16" height="16" /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

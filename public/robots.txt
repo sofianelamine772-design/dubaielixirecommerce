@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /panier/
+Disallow: /commande/
+Disallow: /merci/
+Disallow: /polices/
+Disallow: /api/
+
+Sitemap: https://dubaielixir.com/sitemap-index.xml

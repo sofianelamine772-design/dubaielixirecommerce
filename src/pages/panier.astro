@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import PaymentLogos from '../components/PaymentLogos.astro';
+import { products } from '../data/products';
+---
+<Base title="Votre panier" description="Votre panier Dubai Elixir." noindex>
+  <PageHero title="Votre panier" />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="cart-empty" data-cart-empty>
+        <Icon name="bag" />
+        <p class="h3">Votre panier est vide</p>
+        <p class="muted">Les élixirs vous attendent dans la boutique.</p>
+        <a class="btn" href="/boutique/">Voir la boutique</a>
+      </div>
+
+      <div class="cart-page" data-cart-filled hidden>
+        <div>
+          <div class="ship" style="padding-inline:0;border-top:1px solid var(--line-soft)">
+            <span data-ship-text></span>
+            <div class="ship__track"><div class="ship__bar" data-ship-bar></div></div>
+          </div>
+          <ul data-cart-lines></ul>
+          <p style="margin-top:22px"><a class="link" href="/boutique/">Continuer mes achats</a></p>
+        </div>
+        <aside class="summary">
+          <h2 class="h3">Récapitulatif</h2>
+          <div class="totals"><span>Sous-total</span><span data-cart-subtotal></span></div>
+          <div class="totals"><span>Livraison <small class="muted">(Point Relais)</small></span><span data-cart-shipping></span></div>
+          <hr class="rule" />
+          <div class="totals"><span>Total</span><strong data-cart-total></strong></div>
+          <a class="btn btn--block" href="/commande/">Commander</a>
+          <PaymentLogos center />
+          <p class="fineprint">Taxes incluses.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">À découvrir</p><h2>Nos best-sellers</h2></div>
+      <div class="grid-products">{products.slice(0, 4).map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cart-page { display: grid; gap: clamp(28px, 4vw, 56px); align-items: start; }
+  @media (min-width: 900px) { .cart-page { grid-template-columns: 1.5fr 1fr; } }
+  .summary { display: grid; gap: 16px; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-2); position: sticky; top: calc(var(--header-h) + 20px); }
+</style>

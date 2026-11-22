@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { products } from '../data/products';
+
+const crumbs = [{ name: 'Le rituel', href: '/rituel/' }];
+const barbe = [
+  { t: 'Nettoyez', d: 'Sur une barbe propre et bien séchée, l’huile pénètre mieux. Un passage à l’eau tiède suffit.' },
+  { t: 'Le soir, la pousse', d: '3 à 5 gouttes d’Élixir de Pousse. Massez la peau sous la barbe pendant deux minutes, en insistant sur les joues et les zones clairsemées.' },
+  { t: 'Le matin, le soin', d: '2 à 4 gouttes d’Élixir de Soin Parfumé, chauffées dans les mains, appliquées dans le sens du poil.' },
+  { t: 'Peignez', d: 'Un coup de peigne ou de brosse répartit l’huile jusqu’aux pointes et discipline la barbe.' },
+];
+const cheveux = [
+  { t: 'Massage du cuir chevelu', d: 'Une demi-pipette d’Élixir de Pousse, raie par raie. Massez du bout des doigts, sans les ongles, trois à quatre soirs par semaine.' },
+  { t: 'Bain d’huile', d: 'Une fois par semaine, appliquez sur les longueurs, laissez poser 30 minutes ou toute la nuit, puis faites deux shampoings.' },
+  { t: 'Finition parfumée', d: 'Deux gouttes d’Élixir de Soin Parfumé sur les pointes sèches : brillance, douceur et sillage.' },
+  { t: 'Soyez régulier', d: 'La pousse se juge sur plusieurs semaines. Prenez une photo le premier jour, comparez après deux mois.' },
+];
+const howTo = {
+  '@type': 'HowTo',
+  name: 'Comment utiliser une huile de pousse sur la barbe',
+  description: 'Le rituel Dubai Elixir pour appliquer une huile de pousse et de soin sur la barbe.',
+  step: barbe.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d })),
+};
+---
+<Base
+  title="Le rituel : comment utiliser une huile de pousse cheveux et barbe"
+  description="Mode d’emploi des élixirs Dubai Elixir : dosage, massage, fréquence. Le rituel barbe et le rituel cheveux, étape par étape."
+  crumbs={crumbs}
+  schema={[howTo]}
+>
+  <PageHero
+    kicker="Mode d’emploi"
+    title="Le rituel <em class='gold'>Dubai Elixir</em>"
+    lead="Une bonne huile mal appliquée ne sert à rien. Voici les gestes, les doses et le rythme pour la barbe et pour les cheveux."
+    crumbs={crumbs}
+  />
+
+  {[
+    { id: 'barbe', title: 'Le rituel barbe', steps: barbe },
+    { id: 'cheveux', title: 'Le rituel cheveux', steps: cheveux },
+  ].map((r) => (
+    <section class="section section--tight" id={r.id}>
+      <div class="wrap">
+        <div class="section-head" data-reveal><h2>{r.title}</h2></div>
+        <ol class="tiles">
+          {r.steps.map((s, i) => (
+            <li class="tile" data-reveal style={`--d:${i * 0.07}s`}>
+              <span class="step-num gold">{i + 1}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--tight">
+    <div class="wrap wrap--narrow prose">
+      <h2>Les erreurs à éviter</h2>
+      <ul>
+        <li><strong>Trop en mettre.</strong> Une huile se dose en gouttes. Trop de produit graisse sans rien apporter de plus.</li>
+        <li><strong>Oublier la peau.</strong> Le poil naît sous la peau : c’est elle qu’il faut masser, pas seulement la longueur.</li>
+        <li><strong>Abandonner trop tôt.</strong> Un cycle de pousse se compte en semaines. Tenez au moins deux mois.</li>
+        <li><strong>Appliquer sur barbe mouillée.</strong> L’eau fait barrière. Séchez d’abord.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" data-reveal><p class="kicker">Pour commencer</p><h2>Les produits du rituel</h2></div>
+      <div class="grid-products">{products.slice(0, 4).map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+</Base>

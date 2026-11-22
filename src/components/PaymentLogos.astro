@@ -1,0 +1,19 @@
+---
+// Moyens de paiement acceptés. Les logos sont posés sur fond blanc, comme le demandent les marques.
+interface Props { center?: boolean }
+const { center = false } = Astro.props;
+const logos = [
+  { src: '/logos/cb.svg', alt: 'Carte Bancaire (CB)', w: 54, h: 40 },
+  { src: '/logos/visa.svg', alt: 'Visa', w: 62, h: 20 },
+  { src: '/logos/mastercard.svg', alt: 'Mastercard', w: 41, h: 32 },
+];
+---
+<div class:list={['pay', { 'pay--center': center }]}>
+  <ul class="pay__cards" aria-label="Cartes acceptées">
+    {logos.map((l) => <li><img src={l.src} alt={l.alt} width={l.w} height={l.h} loading="lazy" /></li>)}
+  </ul>
+  <p class="pay__stripe">
+    Paiement sécurisé par
+    <span class="pay__chip"><img src="/logos/stripe.svg" alt="Stripe" width="48" height="20" loading="lazy" /></span>
+  </p>
+</div>

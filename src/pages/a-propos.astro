@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import logo from '../assets/logo.png';
+import { site } from '../config';
+const crumbs = [{ name: 'À propos', href: '/a-propos/' }];
+---
+<Base
+  title="Notre histoire : la maison Dubai Elixir"
+  description="Dubai Elixir est une marque d’huiles de pousse et de soin parfumées pour cheveux et barbe, inspirée des rituels de beauté orientaux."
+  crumbs={crumbs}
+>
+  <PageHero kicker="La maison" title="Le soin a un <em class='gold'>parfum</em>" lead="Dubai Elixir est né d’une idée simple : une huile pour cheveux et barbe devrait être aussi efficace qu’agréable à porter." crumbs={crumbs} />
+
+  <section class="section section--tight">
+    <div class="wrap about">
+      <div class="prose">
+        <h2>D’où vient Dubai Elixir</h2>
+        <p>
+          En Orient, on huile la barbe et les cheveux depuis des générations. Le geste se transmet, les
+          recettes aussi : des huiles végétales denses pour la force, des essences précieuses pour le parfum.
+        </p>
+        <p>
+          Nous avons repris ce rituel tel qu’il est, sans le compliquer. <strong>Un élixir de pousse</strong>
+          pour accompagner la barbe et les cheveux qui manquent de densité. <strong>Un élixir de soin
+          parfumé</strong> pour la douceur, la brillance et le sillage. Deux flacons, deux gestes.
+        </p>
+        <h2>Ce à quoi nous tenons</h2>
+        <ul>
+          <li><strong>Des formules courtes.</strong> Des huiles que l’on sait nommer, rien de superflu.</li>
+          <li><strong>Un vrai parfum.</strong> Oud, ambre, musc : des notes qui tiennent, travaillées comme une fragrance.</li>
+          <li><strong>Pour tout le monde.</strong> Cheveux ou barbe, lisses ou crépus, pour lui comme pour elle.</li>
+          <li><strong>La régularité avant les promesses.</strong> Nous expliquons le geste. Les résultats viennent avec le temps.</li>
+        </ul>
+        <p>
+          Une question, un conseil ? Écrivez-nous sur
+          <a href={site.socials.snapchat.url} target="_blank" rel="noopener">Snapchat</a>,
+          <a href={site.socials.tiktok.url} target="_blank" rel="noopener">TikTok</a> ou depuis la
+          <a href="/contact/">page contact</a>.
+        </p>
+        <p><a class="btn" href="/boutique/" style="text-decoration:none;color:#0a0803">Découvrir les élixirs</a></p>
+      </div>
+      <div class="about__logo" data-reveal>
+        <Image src={logo} alt="Logo Dubai Elixir : le mot Dubaï en arabe au-dessus de Elixir" width={460} height={460} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { display: grid; gap: clamp(32px, 6vw, 80px); align-items: start; padding-bottom: 40px; }
+  @media (min-width: 900px) { .about { grid-template-columns: 1.2fr 0.8fr; } .about__logo { position: sticky; top: calc(var(--header-h) + 30px); } }
+  .about__logo { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-xl); border: 1px solid var(--line); background: radial-gradient(circle, rgba(212, 165, 55, 0.16), transparent 65%), var(--surface); }
+  .about__logo img { width: 74%; }
+  .about .prose h2:first-child { margin-top: 0; }
+</style>

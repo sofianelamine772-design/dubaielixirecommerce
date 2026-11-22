@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site } from '../../config';
+import { products } from '../../data/products';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal');
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const url = `${site.url}/journal/${post.id}/`;
+const crumbs = [
+  { name: 'Journal', href: '/journal/' },
+  { name: post.data.title, href: `/journal/${post.id}/` },
+];
+const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const featured = products.find((p) => p.slug === post.data.product) ?? products[0];
+const article = {
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  inLanguage: 'fr-FR',
+  mainEntityOfPage: url,
+  image: `${site.url}/og-default.jpg`,
+  author: { '@id': `${site.url}/#organisation` },
+  publisher: { '@id': `${site.url}/#organisation` },
+};
+---
+<Base title={post.data.title} description={post.data.description} type="article" crumbs={crumbs} schema={[article]}>
+  <article>
+    <PageHero kicker={`${post.data.category} · ${post.data.readingTime} min de lecture`} title={post.data.title} lead={post.data.description} crumbs={crumbs}>
+      <p class="muted" style="font-size:.9rem">Publié le <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time></p>
+    </PageHero>
+    <div class="wrap wrap--narrow prose" style="padding-bottom:clamp(48px,7vw,96px)">
+      <Content />
+    </div>
+  </article>
+
+  <section class="section section--tight" style="background:var(--surface);border-top:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Pour passer à la pratique</p><h2>Les produits</h2></div>
+      <div class="grid-products">
+        {[featured, ...products.filter((p) => p !== featured)].slice(0, 4).map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+</Base>

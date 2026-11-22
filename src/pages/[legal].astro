@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const crumbs = [{ name: page.data.title, href: `/${page.id}/` }];
+---
+<Base title={page.data.title} description={page.data.description} crumbs={crumbs}>
+  <PageHero title={page.data.title} crumbs={crumbs} />
+  <div class="wrap wrap--narrow prose" style="padding-bottom:clamp(64px,8vw,120px)">
+    <Content />
+  </div>
+</Base>

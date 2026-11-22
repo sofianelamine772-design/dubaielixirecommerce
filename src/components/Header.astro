@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { site, nav } from '../config';
+const path = Astro.url.pathname;
+---
+<ul class="announce" aria-label="Informations boutique">
+  {site.announcements.map((a, i) => <li class={i === 0 ? 'is-on' : ''}>{a}</li>)}
+</ul>
+
+<header class="header">
+  <div class="wrap header__in">
+    <button class="icon-btn header__burger" type="button" data-drawer-open="menu-drawer" aria-label="Ouvrir le menu">
+      <Icon name="menu" />
+    </button>
+
+    <a class="brand" href="/" aria-label={`${site.name}, accueil`}>
+      <Image src={logo} alt="" width={104} height={104} loading="eager" />
+      <span>Dubai <em class="gold">Elixir</em></span>
+    </a>
+
+    <nav class="header__nav" aria-label="Navigation principale">
+      {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+
+    <div class="header__tools">
+      <a class="icon-btn" href="/panier/" data-drawer-open="cart-drawer" data-cart-label aria-label="Ouvrir le panier">
+        <Icon name="bag" />
+        <span class="bubble" data-cart-count hidden>0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Rotation des messages de la barre d'annonce.
+  const msgs = document.querySelectorAll('.announce li');
+  if (msgs.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let i = 0;
+    setInterval(() => {
+      msgs[i].classList.remove('is-on');
+      i = (i + 1) % msgs.length;
+      msgs[i].classList.add('is-on');
+    }, 4200);
+  }
+</script>

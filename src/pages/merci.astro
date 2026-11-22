@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../config';
+---
+<Base title="Merci pour votre commande" description="Votre commande Dubai Elixir est confirmée." noindex>
+  <PageHero
+    kicker="Commande confirmée"
+    title="Merci pour votre <em class='gold'>commande</em>"
+    lead={`Votre paiement est bien passé. Un reçu vient de partir sur votre e-mail, et votre colis sera expédié sous 24 h ouvrées (livraison en ${site.shipping.delay}).`}
+  >
+    <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn" href="/rituel/">Découvrir le rituel</a>
+      <a class="btn btn--ghost" href={site.socials.snapchat.url} target="_blank" rel="noopener">Nous suivre sur Snapchat</a>
+    </p>
+    <p class="muted" style="padding-bottom:80px">Une question sur votre commande ? <a class="link" href="/contact/">Contactez-nous</a></p>
+  </PageHero>
+</Base>
+
+<script>
+  import { clear } from '../scripts/cart';
+  // On ne vide le panier que si l'on revient réellement d'un paiement Stripe.
+  if (new URLSearchParams(location.search).has('session_id')) clear();
+</script>

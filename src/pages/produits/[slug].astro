@@ -1,0 +1,310 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import PaymentLogos from '../../components/PaymentLogos.astro';
+import { site, euro } from '../../config';
+import { products, productImage, type Product } from '../../data/products';
+import { productSchema, faqSchema } from '../../lib/schema';
+
+export const getStaticPaths = () => products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props as { p: Product };
+
+const img = productImage(p);
+const v0 = p.variants[0];
+const others = [...products.filter((o) => o.slug !== p.slug && o.category !== p.category), ...products.filter((o) => o.slug !== p.slug && o.category === p.category)].slice(0, 4);
+const several = p.variants.length > 1;
+const crumbs = [
+  { name: 'Boutique', href: '/boutique/' },
+  { name: p.name, href: `/produits/${p.slug}/` },
+];
+const icons = ['sprout', 'sparkle', 'shield', 'flame'];
+---
+<Base title={p.seoTitle} description={p.seoDescription} image={img} type="product" crumbs={crumbs} schema={[productSchema(p), faqSchema(p.faq)]}>
+  <link slot="head" rel="preload" as="image" href={img} />
+
+  <div class="wrap">
+    <nav aria-label="Fil d’Ariane">
+      <ol class="crumbs">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/boutique/">Boutique</a></li>
+        <li><span aria-current="page">{p.name}</span></li>
+      </ol>
+    </nav>
+
+    <div class="pdp">
+      <div class="pdp__gallery">
+        <div class="pdp__img">
+          {p.badge && <span class="badge">{p.badge}</span>}
+          <img src={img} alt={`${p.name} Dubai Elixir, ${p.kicker.toLowerCase()}`} width="800" height="1000" fetchpriority="high" />
+        </div>
+      </div>
+
+      <div class="pdp__info">
+        <p class="kicker">{p.kicker}</p>
+        <h1 class="h2">{p.name}</h1>
+        <p class="pdp__price" aria-live="polite">
+          <span data-price>{euro(v0.price)}</span>
+          <s data-compare hidden={!v0.compareAt}>{v0.compareAt ? euro(v0.compareAt) : ''}</s>
+          <span class="badge badge--static" data-saving hidden={!v0.compareAt}>Prix coffret</span>
+        </p>
+        <p class="pdp__tax">Taxes incluses. Livraison offerte dès {site.shipping.freeFrom} €.</p>
+        <p class="lead" style="font-size:1.08rem">{p.short}</p>
+
+        <form class="pdp__form" data-product-form>
+          {several && <fieldset class="opts">
+            <legend>Contenance : <strong data-variant-name>{v0.label}</strong></legend>
+            <div class="opts__list">
+              {p.variants.map((v, i) => (
+                <label class="opt">
+                  <input type="radio" name="contenance" value={v.id} checked={i === 0} data-label={v.label} data-price={v.price} data-compare={v.compareAt ?? ''} />
+                  <span>{v.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>}
+
+          <div class="pdp__buy">
+            <div class="qty qty--lg" role="group" aria-label="Quantité">
+              <button type="button" data-step="-1" aria-label="Diminuer la quantité">−</button>
+              <input type="number" name="quantite" value="1" min="1" max="20" inputmode="numeric" aria-label="Quantité" />
+              <button type="button" data-step="1" aria-label="Augmenter la quantité">+</button>
+            </div>
+            <button
+              class="btn"
+              type="submit"
+              data-add
+              data-slug={p.slug}
+              data-name={p.name}
+              data-variant-id={v0.id}
+              data-variant-label={v0.label}
+              data-price={v0.price}
+              data-image={img}
+            >
+              <Icon name="bag" width="19" height="19" /> Ajouter au panier
+            </button>
+          </div>
+          <button
+            class="btn btn--ghost btn--block"
+            type="button"
+            data-add
+            data-then="checkout"
+            data-slug={p.slug}
+            data-name={p.name}
+            data-variant-id={v0.id}
+            data-variant-label={v0.label}
+            data-price={v0.price}
+            data-image={img}
+          >
+            Acheter maintenant
+          </button>
+        </form>
+
+        <PaymentLogos />
+
+        <ul class="perks">
+          <li><Icon name="truck" /> Point Relais ou Locker Mondial Relay, ou à domicile</li>
+          <li><Icon name="clock" /> Expédié sous 24 h, livré en {site.shipping.delay}</li>
+          <li><Icon name="shield" /> Paiement sécurisé par carte</li>
+          <li><Icon name="leaf" /> Pour la barbe comme pour les cheveux</li>
+        </ul>
+
+        <div class="acc">
+          <details open>
+            <summary>Description</summary>
+            <div class="acc__body"><p>{p.intro}</p></div>
+          </details>
+          <details>
+            <summary>Conseils d’utilisation</summary>
+            <div class="acc__body">
+              {p.usage.map((u, i) => <p><strong style="color:var(--text)">{i + 1}. {u.title}.</strong> {u.text}</p>)}
+            </div>
+          </details>
+          {p.specs && (
+            <details>
+              <summary>Caractéristiques</summary>
+              <div class="acc__body">{p.specs.map((s) => <p>{s}</p>)}</div>
+            </details>
+          )}
+          {p.scent && <details>
+            <summary>Notes parfumées</summary>
+            <div class="acc__body">
+              <p><strong style="color:var(--text)">Tête :</strong> {p.scent.top}</p>
+              <p><strong style="color:var(--text)">Cœur :</strong> {p.scent.heart}</p>
+              <p><strong style="color:var(--text)">Fond :</strong> {p.scent.base}</p>
+            </div>
+          </details>}
+          {p.ingredients && <details>
+            <summary>Ingrédients</summary>
+            <div class="acc__body">
+              <p>{p.ingredients}</p>
+              <p>Usage externe. Éviter le contact avec les yeux. Faire un test dans le pli du coude 24 h avant la première utilisation.</p>
+            </div>
+          </details>}
+          <details>
+            <summary>Livraison et retours</summary>
+            <div class="acc__body">
+              <p>Livraison en {site.shipping.zone} sous {site.shipping.delay}, offerte dès {site.shipping.freeFrom} €. En dessous : {euro(site.shipping.relayRate)} en Point Relais ou Locker Mondial Relay, {euro(site.shipping.flatRate)} à domicile.</p>
+              <p>Vous disposez de 14 jours pour changer d’avis. <a class="link" href="/livraison-retours/">En savoir plus</a></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Les bénéfices</p>
+        <h2>Pourquoi vous allez <em class="gold">l’adopter</em></h2>
+      </div>
+      <div class="tiles">
+        {p.benefits.map((b, i) => (
+          <div class="tile" data-reveal style={`--d:${i * 0.07}s`}>
+            <div class="tile__icon"><Icon name={icons[i % icons.length]} /></div>
+            <h3>{b.title}</h3>
+            <p>{b.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="background:var(--surface);border-block:1px solid var(--line-soft)">
+    <div class="wrap">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="kicker">Mode d’emploi</p>
+        <h2>Comment l’utiliser</h2>
+      </div>
+      <ol class="tiles">
+        {p.usage.map((u, i) => (
+          <li class="tile" data-reveal style={`--d:${i * 0.07}s`}>
+            <span class="step-num gold">{i + 1}</span>
+            <h3>{u.title}</h3>
+            <p>{u.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap wrap--narrow">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="kicker">Questions fréquentes</p>
+        <h2>À propos de {p.name}</h2>
+      </div>
+      <div data-reveal><Faq items={p.faq} open /></div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="padding-bottom:clamp(90px,10vw,128px)">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Complétez le rituel</p>
+        <h2>Vous aimerez aussi</h2>
+      </div>
+      <div class="grid-products">
+        {others.map((o) => <ProductCard product={o} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Barre d'achat collante sur mobile -->
+  <div class="sticky-buy" data-sticky-buy>
+    <div>
+      <strong>{p.name}</strong>
+      <span>{several && <><span data-variant-name>{v0.label}</span> · </>}<span data-price>{euro(v0.price)}</span></span>
+    </div>
+    <button
+      class="btn btn--sm"
+      type="button"
+      data-add
+      data-slug={p.slug}
+      data-name={p.name}
+      data-variant-id={v0.id}
+      data-variant-label={v0.label}
+      data-price={v0.price}
+      data-image={img}
+    >
+      Ajouter
+    </button>
+  </div>
+</Base>
+
+<script>
+  const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  const form = document.querySelector<HTMLFormElement>('[data-product-form]');
+  if (form) {
+    // Les boutons d'ajout sont gérés par le script du panier : pas d'envoi de formulaire.
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    form.addEventListener('change', (e) => {
+      const r = e.target as HTMLInputElement;
+      if (r.name !== 'contenance') return;
+      const price = Number(r.dataset.price);
+      const compare = Number(r.dataset.compare) || 0;
+      document.querySelectorAll('[data-price]:not([data-add]):not(input)').forEach((el) => (el.textContent = fmt.format(price)));
+      document.querySelectorAll('[data-variant-name]').forEach((el) => (el.textContent = r.dataset.label!));
+      document.querySelectorAll<HTMLElement>('[data-compare]:not(input)').forEach((el) => {
+        el.hidden = !compare;
+        el.textContent = compare ? fmt.format(compare) : '';
+      });
+      document.querySelectorAll<HTMLElement>('[data-add]').forEach((b) => {
+        if (b.closest('.pcard')) return;
+        b.dataset.variantId = r.value;
+        b.dataset.variantLabel = r.dataset.label;
+        b.dataset.price = String(price);
+      });
+    });
+
+    const qty = form.querySelector<HTMLInputElement>('[name="quantite"]')!;
+    const clamp = (n: number) => Math.min(20, Math.max(1, n || 1));
+    form.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => (qty.value = String(clamp(parseInt(qty.value, 10) + Number(b.dataset.step))))),
+    );
+    qty.addEventListener('change', () => (qty.value = String(clamp(parseInt(qty.value, 10)))));
+
+    // La barre collante apparaît quand le bouton principal sort de l'écran.
+    const bar = document.querySelector('[data-sticky-buy]');
+    const main = form.querySelector('[data-add]');
+    if (bar && main && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => bar.classList.toggle('is-on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(main);
+    }
+  }
+</script>
+
+<style>
+  .pdp { display: grid; gap: clamp(26px, 5vw, 72px); padding-bottom: clamp(40px, 6vw, 80px); }
+  @media (min-width: 900px) { .pdp { grid-template-columns: 1.05fr 0.95fr; align-items: start; } .pdp__gallery { position: sticky; top: calc(var(--header-h) + 20px); } }
+  .pdp__img { position: relative; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .pdp__img img { width: 100%; }
+  .pdp__info { display: grid; gap: 14px; align-content: start; }
+  .pdp__price { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 500; margin-top: 4px; }
+  .pdp__price s { color: var(--muted); font-size: 1.15rem; font-weight: 400; }
+  .pdp__tax { font-size: 0.88rem; color: var(--muted); margin-top: -8px; }
+  .pdp__form { display: grid; gap: 14px; margin-top: 10px; }
+  .opts { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .opts legend { font-size: 0.92rem; color: var(--muted); padding: 0; margin-bottom: 10px; }
+  .opts legend strong { color: var(--text); font-weight: 500; }
+  .opts__list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt { position: relative; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .opt span { display: grid; place-items: center; min-width: 96px; min-height: 48px; padding: 0 20px; border-radius: var(--pill); border: 1px solid var(--line-soft); font-weight: 500; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .opt:hover span { border-color: var(--gold); }
+  .opt input:checked + span { background: var(--gold-grad); color: #0a0803; border-color: transparent; }
+  .opt input:focus-visible + span { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+  .pdp__buy { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+  .perks { display: grid; gap: 10px; padding: 18px 0 8px; font-size: 0.96rem; color: var(--muted); }
+  .perks li { display: flex; gap: 12px; align-items: center; }
+  .perks svg { width: 20px; height: 20px; color: var(--gold); flex: none; }
+
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 9, 7, 0.94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); transform: translateY(105%); transition: transform 0.4s var(--ease); }
+  .sticky-buy.is-on { transform: none; }
+  .sticky-buy div { display: grid; line-height: 1.3; min-width: 0; }
+  .sticky-buy strong { font-weight: 600; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-buy div > span { font-size: 0.86rem; color: var(--muted); }
+  @media (min-width: 900px) { .sticky-buy { display: none; } }
+</style>

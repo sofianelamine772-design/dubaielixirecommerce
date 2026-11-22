@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { site, euro } from '../config';
+import { products, categories, byCategory, productImage } from '../data/products';
+
+const crumbs = [{ name: 'Boutique', href: '/boutique/' }];
+const list = {
+  '@type': 'ItemList',
+  name: 'Boutique Dubai Elixir',
+  itemListElement: products.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `${site.url}/produits/${p.slug}/`,
+    name: p.name,
+    image: `${site.url}${productImage(p)}`,
+  })),
+};
+const reassurance = [
+  { icon: 'truck', title: `Livraison offerte dès ${site.shipping.freeFrom} €`, text: `Sinon dès ${euro(site.shipping.relayRate)} en Point Relais Mondial Relay.` },
+  { icon: 'clock', title: 'Expédition sous 24 h', text: 'Votre commande part le jour ouvré suivant.' },
+  { icon: 'shield', title: 'Paiement sécurisé', text: 'Par carte bancaire, sur la page de paiement Stripe.' },
+  { icon: 'gift', title: 'Prêt à offrir', text: 'Coffrets et kits réunissent toute la routine.' },
+];
+---
+<Base
+  title="Boutique : huiles de pousse, soins et accessoires barbe et cheveux"
+  description="Toute la boutique Dubai Elixir : élixir de pousse, élixir de soin parfumé, derma roller, tondeuse à barbe, brosse et coffrets. Livraison offerte dès 45 €."
+  crumbs={crumbs}
+  schema={[list]}
+>
+  <PageHero
+    kicker="La boutique"
+    title="Tout pour la <em class='gold'>pousse</em> et le soin"
+    lead="Les élixirs parfumés, et les outils qui vont avec : pour la barbe comme pour les cheveux."
+    crumbs={crumbs}
+  >
+    <nav class="filters" aria-label="Catégories">
+      {categories.map((c) => <a href={`#${c.id}`}>{c.label} <span>{byCategory(c.id).length}</span></a>)}
+    </nav>
+  </PageHero>
+
+  {categories.map((c, ci) => (
+    <section class="section section--tight" id={c.id} style={ci === 0 ? 'padding-top:8px' : ''}>
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2>{c.title}</h2>
+          <p class="muted">{c.intro}</p>
+        </div>
+        <div class="grid-products">
+          {byCategory(c.id).map((p) => <ProductCard product={p} eager={ci === 0} heading="h3" />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--tight">
+    <div class="wrap tiles">
+      {reassurance.map((r) => (
+        <div class="tile" data-reveal>
+          <div class="tile__icon"><Icon name={r.icon} /></div>
+          <h2 class="h3">{r.title}</h2>
+          <p>{r.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap wrap--narrow prose">
+      <h2>Par où commencer ?</h2>
+      <p>
+        Si votre barbe est clairsemée ou que vos cheveux manquent de densité, commencez par
+        l’<a href="/produits/elixir-de-pousse/">Élixir de Pousse</a>, à masser chaque soir. Pour aller plus loin,
+        le <a href="/produits/kit-pousse-complet/">Kit Pousse Complet</a> y ajoute le
+        <a href="/produits/derma-roller/">Derma Roller</a>, à passer une à deux fois par semaine.
+      </p>
+      <p>
+        Si votre priorité est la douceur, la brillance et le parfum, l’<a href="/produits/elixir-de-soin-parfume/">Élixir de Soin Parfumé</a>
+        est le geste du matin, à répartir avec la <a href="/produits/brosse-et-peigne/">brosse à barbe</a>.
+        Et pour garder des contours nets pendant que la barbe pousse, la
+        <a href="/produits/tondeuse-barbe/">tondeuse</a> fait le reste. Le mode d’emploi complet est dans <a href="/rituel/">le rituel</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .filters a { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px; border-radius: var(--pill); border: 1px solid var(--line); font-weight: 500; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .filters a:hover { background: var(--gold); color: #0a0803; border-color: transparent; }
+  .filters span { font-size: 0.8rem; color: var(--muted); }
+  .filters a:hover span { color: #0a0803; }
+</style>

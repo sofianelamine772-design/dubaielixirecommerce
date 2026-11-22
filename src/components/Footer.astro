@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import dust from '../assets/dust.png';
+import Icon from './Icon.astro';
+import PaymentLogos from './PaymentLogos.astro';
+import { site } from '../config';
+import { products } from '../data/products';
+---
+<footer class="footer">
+  <Image class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="lazy" />
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <Image src={logo} alt="Logo Dubai Elixir" width={220} height={220} loading="lazy" />
+      <p class="muted" style="max-width:34ch">{site.tagline}. Pensés à Dubaï, portés partout.</p>
+      <div class="socials">
+        <a href={site.socials.snapchat.url} rel="noopener" target="_blank" aria-label="Dubai Elixir sur Snapchat"><Icon name="snapchat" /></a>
+        <a href={site.socials.tiktok.url} rel="noopener" target="_blank" aria-label="Dubai Elixir sur TikTok"><Icon name="tiktok" /></a>
+        <a href={`mailto:${site.contactEmail}`} aria-label="Écrire à Dubai Elixir"><Icon name="mail" /></a>
+      </div>
+    </div>
+    <nav aria-label="Boutique">
+      <h2>Boutique</h2>
+      <ul>
+        {products.map((p) => <li><a href={`/produits/${p.slug}/`}>{p.name}</a></li>)}
+        <li><a href="/boutique/">Toute la boutique</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="La maison">
+      <h2>La maison</h2>
+      <ul>
+        <li><a href="/a-propos/">Notre histoire</a></li>
+        <li><a href="/rituel/">Le rituel</a></li>
+        <li><a href="/journal/">Journal</a></li>
+        <li><a href="/faq/">Questions fréquentes</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Informations">
+      <h2>Informations</h2>
+      <ul>
+        <li><a href="/livraison-retours/">Livraison et retours</a></li>
+        <li><a href="/cgv/">Conditions de vente</a></li>
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+        <li><a href="/confidentialite/">Confidentialité</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer__carriers">
+    <span class="muted">Livraison</span>
+    <span class="carrier"><img src="/logos/mondial-relay.svg" alt="Mondial Relay : Points Relais et Lockers" width="90" height="40" loading="lazy" /></span>
+    <span class="muted">Points Relais, Lockers ou à domicile</span>
+    <span class="sep"></span>
+    <PaymentLogos />
+  </div>
+  <div class="wrap footer__bottom">
+    <span>© {new Date().getFullYear()} {site.name}. Tous droits réservés.</span>
+    <span>Usage externe. Faites un test cutané avant la première utilisation.</span>
+  </div>
+</footer>

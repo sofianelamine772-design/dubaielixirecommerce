@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<Base title="Page introuvable" noindex>
+  <PageHero kicker="Erreur 404" title="Cette page s’est <em class='gold'>évaporée</em>" lead="Le lien est peut-être ancien. Les élixirs, eux, sont toujours là.">
+    <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;padding-bottom:80px">
+      <a class="btn" href="/boutique/">Voir la boutique</a>
+      <a class="btn btn--ghost" href="/">Retour à l’accueil</a>
+    </p>
+  </PageHero>
+</Base>

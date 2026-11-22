@@ -1,0 +1,10 @@
+{
+  "name": "Dubai Elixir",
+  "short_name": "Dubai Elixir",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}

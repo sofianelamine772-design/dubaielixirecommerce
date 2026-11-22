@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import { euro } from '../config';
+import { productImage, type Product } from '../data/products';
+interface Props { product: Product; eager?: boolean; heading?: 'h2' | 'h3' }
+const { product: p, eager = false, heading: H = 'h3' } = Astro.props;
+const v = p.variants[0];
+const img = productImage(p);
+const several = p.variants.length > 1;
+---
+<article class="pcard" data-reveal>
+  <div class="pcard__media">
+    {p.badge && <span class="badge">{p.badge}</span>}
+    <img src={img} alt={`${p.name}, ${p.kicker.toLowerCase()}, Dubai Elixir`} width="800" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <button
+      class="pcard__quick"
+      type="button"
+      data-add
+      data-slug={p.slug}
+      data-name={p.name}
+      data-variant-id={v.id}
+      data-variant-label={v.label}
+      data-price={v.price}
+      data-image={img}
+      aria-label={`Ajouter ${p.name} ${v.label} au panier`}
+    >
+      <Icon name="plus" width="18" height="18" /><span>Ajouter au panier</span>
+    </button>
+  </div>
+  <div class="pcard__info">
+    <span class="kicker">{p.kicker}</span>
+    <H class="pcard__title"><a href={`/produits/${p.slug}/`}>{p.name}</a></H>
+    <p class="pcard__desc">{p.short}</p>
+    <p class="price">
+      {several && <small>À partir de</small>}
+      {euro(v.price)}
+      {v.compareAt && <s>{euro(v.compareAt)}</s>}
+    </p>
+  </div>
+</article>

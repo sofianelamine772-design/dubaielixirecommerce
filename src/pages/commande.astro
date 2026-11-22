@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import PaymentLogos from '../components/PaymentLogos.astro';
+import { site, euro } from '../config';
+---
+<Base title="Finaliser ma commande" description="Finalisez votre commande Dubai Elixir." noindex>
+  <PageHero title="Finaliser ma commande" lead="Choisissez votre mode de livraison, puis réglez par carte sur la page sécurisée de Stripe." />
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="cart-empty" data-cart-empty>
+        <Icon name="bag" />
+        <p class="h3">Votre panier est vide</p>
+        <a class="btn" href="/boutique/">Voir la boutique</a>
+      </div>
+
+      <div class="checkout" data-cart-filled hidden>
+        <div class="checkout__main">
+          <fieldset class="modes">
+            <legend class="h3">1. Mode de livraison</legend>
+            <label class="mode">
+              <input type="radio" name="livraison" value="relay" checked />
+              <span class="mode__box">
+                <span class="mode__logo"><img src="/logos/mondial-relay.svg" alt="Mondial Relay" width="90" height="40" /></span>
+                <span class="mode__text">
+                  <strong>Point Relais ou Locker</strong>
+                  <small>Mondial Relay, retrait près de chez vous</small>
+                </span>
+                <span class="mode__price" data-price-relay>{euro(site.shipping.relayRate)}</span>
+              </span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="livraison" value="home" />
+              <span class="mode__box">
+                <span class="mode__logo mode__logo--icon"><Icon name="truck" width="30" height="30" /></span>
+                <span class="mode__text">
+                  <strong>À domicile</strong>
+                  <small>Adresse demandée à l’étape de paiement</small>
+                </span>
+                <span class="mode__price" data-price-home>{euro(site.shipping.flatRate)}</span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="relay" data-relay-zone>
+            <h2 class="h3">2. Votre Point Relais ou Locker</h2>
+            <div class="relay__chosen" data-relay-chosen hidden>
+              <Icon name="check" width="22" height="22" />
+              <p><strong data-relay-name></strong><br /><span data-relay-address></span></p>
+            </div>
+            <p class="muted" data-relay-hint>Saisissez votre code postal, puis sélectionnez un point sur la liste ou la carte.</p>
+            <div class="relay__widget">
+              <div id="mr-widget"><p class="relay__loading" data-relay-loading>Chargement de la carte Mondial Relay…</p></div>
+            </div>
+            <input type="hidden" id="mr-target" />
+          </div>
+
+          <h2 class="h3" style="margin-top:8px">Vos articles</h2>
+          <ul data-cart-lines></ul>
+        </div>
+
+        <aside class="summary">
+          <h2 class="h3">Récapitulatif</h2>
+          <div class="totals"><span>Sous-total</span><span data-cart-subtotal></span></div>
+          <div class="totals"><span>Livraison</span><span data-cart-shipping></span></div>
+          <hr class="rule" />
+          <div class="totals"><span>Total</span><strong data-cart-total></strong></div>
+          <button class="btn btn--block" type="button" data-pay><Icon name="shield" width="20" height="20" /> Payer par carte</button>
+          <p class="checkout-error" data-checkout-error role="alert" hidden></p>
+          <PaymentLogos center />
+          <p class="fineprint">Taxes incluses. Vos données bancaires ne passent jamais par notre site.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { checkout, setDeliveryMode, subtotal, type Delivery, type DeliveryMode } from '../scripts/cart';
+  import { site } from '../config';
+
+  type Shop = { ID?: string; Nom?: string; Adresse1?: string; Adresse2?: string; CP?: string; Ville?: string; Pays?: string };
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
+
+  const zone = $('[data-relay-zone]')!;
+  const chosen = $('[data-relay-chosen]')!;
+  const hint = $('[data-relay-hint]')!;
+  const errorBox = $('[data-checkout-error]')!;
+  let mode: DeliveryMode = 'relay';
+  let relay: Extract<Delivery, { mode: 'relay' }> | null = null;
+
+  /* ---------- Widget Mondial Relay (chargé seulement si le client choisit le Point Relais) ---------- */
+  const loadScript = (src: string) =>
+    new Promise<void>((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(src));
+      document.head.append(s);
+    });
+
+  let widgetStarted = false;
+  async function startWidget() {
+    if (widgetStarted) return;
+    widgetStarted = true;
+    try {
+      await loadScript('https://code.jquery.com/jquery-3.7.1.min.js');
+      await loadScript('https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
+      (window as any).jQuery('#mr-widget').MR_ParcelShopPicker({
+        Target: '#mr-target',
+        Brand: site.mondialRelay.brand,
+        Country: 'FR',
+        ColLivMod: '24R', // Points Relais et Lockers
+        NbResults: '7',
+        Responsive: true,
+        ShowResultsOnMap: true,
+        DisplayMapInfo: true,
+        EnableGeolocalisatedSearch: true,
+        OnParcelShopSelected: (d: Shop) => selectShop(d),
+      });
+    } catch {
+      widgetStarted = false;
+      $('#mr-widget')!.innerHTML =
+        '<p class="relay__loading">La carte Mondial Relay ne se charge pas. Vérifiez votre connexion, ou choisissez la livraison à domicile.</p>';
+    }
+  }
+
+  function selectShop(d: Shop) {
+    if (!d?.ID) {
+      relay = null;
+    } else {
+      relay = {
+        mode: 'relay',
+        id: String(d.ID).trim(),
+        name: String(d.Nom ?? '').trim(),
+        address: [d.Adresse1, d.Adresse2].map((x) => String(x ?? '').trim()).filter(Boolean).join(', '),
+        postcode: String(d.CP ?? '').trim(),
+        city: String(d.Ville ?? '').trim(),
+        country: String(d.Pays ?? 'FR').trim(),
+      };
+      $('[data-relay-name]')!.textContent = relay.name;
+      $('[data-relay-address]')!.textContent = `${relay.address}, ${relay.postcode} ${relay.city}`;
+      errorBox.hidden = true;
+    }
+    chosen.hidden = !relay;
+    hint.hidden = !!relay;
+  }
+
+  /* ---------- Choix du mode ---------- */
+  function applyMode() {
+    mode = (document.querySelector<HTMLInputElement>('input[name="livraison"]:checked')?.value as DeliveryMode) ?? 'relay';
+    zone.hidden = mode !== 'relay';
+    setDeliveryMode(mode);
+    if (mode === 'relay' && subtotal() > 0) startWidget();
+  }
+  document.querySelectorAll('input[name="livraison"]').forEach((r) => r.addEventListener('change', applyMode));
+
+  // Au-delà du seuil, les deux modes sont offerts.
+  function refreshPrices() {
+    const free = subtotal() >= site.shipping.freeFrom;
+    const fmt = (n: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n);
+    $('[data-price-relay]')!.textContent = free ? 'Offerte' : fmt(site.shipping.relayRate);
+    $('[data-price-home]')!.textContent = free ? 'Offerte' : fmt(site.shipping.flatRate);
+    if (mode === 'relay' && subtotal() > 0) startWidget();
+  }
+  document.addEventListener('cart:change', refreshPrices);
+
+  applyMode();
+  refreshPrices();
+
+  /* ---------- Paiement ---------- */
+  $('[data-pay]')!.addEventListener('click', (e) => {
+    if (mode === 'relay' && !relay) {
+      errorBox.textContent = 'Choisissez un Point Relais ou un Locker avant de payer.';
+      errorBox.hidden = false;
+      zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    checkout(e.currentTarget as HTMLElement, mode === 'relay' ? relay! : { mode: 'home' });
+  });
+</script>
+
+<style>
+  .checkout { display: grid; gap: clamp(28px, 4vw, 56px); align-items: start; }
+  @media (min-width: 980px) { .checkout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } }
+  .checkout__main { display: grid; gap: 22px; min-width: 0; }
+  .summary { display: grid; gap: 14px; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-2); }
+  @media (min-width: 980px) { .summary { position: sticky; top: calc(var(--header-h) + 20px); } }
+
+  .modes { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; min-width: 0; }
+  .modes legend { padding: 0; margin-bottom: 14px; }
+  .mode { position: relative; display: block; cursor: pointer; }
+  .mode input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .mode__box { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; border-radius: var(--r-lg); border: 1px solid var(--line-soft); background: var(--surface); transition: border-color 0.2s, background 0.2s; }
+  .mode:hover .mode__box { border-color: var(--line); }
+  .mode input:checked + .mode__box { border-color: var(--gold); background: rgba(212, 165, 55, 0.08); box-shadow: inset 0 0 0 1px var(--gold); }
+  .mode input:focus-visible + .mode__box { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+  .mode__logo { display: grid; place-items: center; width: 96px; height: 52px; padding: 6px 8px; border-radius: var(--r-sm); background: #fff; flex: none; }
+  .mode__logo img { max-height: 100%; width: auto; }
+  .mode__logo--icon { background: rgba(212, 165, 55, 0.1); color: var(--gold); }
+  .mode__text { display: grid; line-height: 1.35; min-width: 0; }
+  .mode__text small { color: var(--muted); font-size: 0.88rem; }
+  .mode__price { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 480px) {
+    .mode__box { grid-template-columns: auto 1fr; gap: 10px 14px; padding: 14px; }
+    .mode__logo { width: 72px; height: 42px; }
+    .mode__price { grid-column: 2; }
+  }
+
+  .relay { display: grid; gap: 14px; min-width: 0; }
+  .relay__chosen { display: flex; gap: 12px; align-items: start; padding: 14px 18px; border-radius: var(--r); border: 1px solid var(--gold); background: rgba(212, 165, 55, 0.08); }
+  .relay__chosen svg { color: var(--gold); flex: none; margin-top: 2px; }
+  /* Le widget est fourni par Mondial Relay avec son propre habillage clair. */
+  .relay__widget { border-radius: var(--r-lg); overflow: hidden; background: #fff; color: #1d1d1b; border: 1px solid var(--line); min-height: 120px; max-width: 100%; }
+  .relay__widget :global(.MR-Widget) { max-width: 100%; }
+  .relay__loading { padding: 40px 20px; text-align: center; color: #555; }
+</style>

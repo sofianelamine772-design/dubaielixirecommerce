@@ -1,0 +1,32 @@
+---
+// Icônes Phosphor (https://phosphoricons.com), lues à la construction : aucun script envoyé au visiteur.
+import { icons as ph } from '@iconify-json/ph';
+
+/** nom utilisé dans le site → icône Phosphor */
+const map: Record<string, string> = {
+  bag: 'handbag',
+  menu: 'list',
+  close: 'x',
+  arrow: 'arrow-right',
+  plus: 'plus',
+  check: 'check',
+  drop: 'drop',
+  sprout: 'plant',
+  sparkle: 'sparkle',
+  flame: 'flower-lotus',
+  truck: 'truck',
+  shield: 'seal-check',
+  leaf: 'leaf',
+  gift: 'gift',
+  clock: 'timer',
+  mail: 'envelope-simple',
+  snapchat: 'snapchat-logo',
+  tiktok: 'tiktok-logo',
+};
+const { name, ...rest } = Astro.props as { name: string; [k: string]: unknown };
+const base = map[name] ?? name;
+// Un seul style partout : trait simple, comme le panier.
+const icon = ph.icons[base];
+if (!icon) throw new Error(`Icône inconnue : ${name}`);
+---
+<svg viewBox="0 0 256 256" width="24" height="24" aria-hidden="true" fill="currentColor" {...rest} set:html={icon.body} />
