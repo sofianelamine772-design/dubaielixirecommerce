@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "telegram": "node --env-file=.env scripts/telegram.mjs"
+    "telegram": "node --env-file=.env scripts/telegram.mjs",
+    "photos": "npx -y tsx scripts/photos.mts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

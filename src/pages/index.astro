@@ -6,7 +6,8 @@ import ProductCard from '../components/ProductCard.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import dust from '../assets/dust.png';
-import logo from '../assets/logo.png';
+import heroPhoto from '../assets/photos/miroir.png';
+import ritualPhoto from '../assets/photos/soin.png';
 import { site, euro } from '../config';
 import { products, generalFaq, productImage, fromPrice } from '../data/products';
 import { faqSchema } from '../lib/schema';
@@ -67,7 +68,7 @@ const pillars = [
 
       <div class="hero__visual">
         <a class="hero__card" href={`/produits/${hero.slug}/`} aria-label={`Voir ${hero.name}`}>
-          <img src={productImage(hero)} alt={`Flacon ${hero.name} Dubai Elixir pour cheveux et barbe`} width="800" height="1000" fetchpriority="high" />
+          <Image src={heroPhoto} alt="Un homme applique l’élixir Dubai Elixir sur sa barbe, le flacon noir et or posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
           <span class="hero__tag"><strong>{hero.name}</strong><span>À partir de {euro(fromPrice(hero))}</span></span>
         </a>
         {heroExtras.map((p, i) => (
@@ -152,7 +153,7 @@ const pillars = [
   <section class="section">
     <div class="wrap ritual">
       <div class="ritual__media" data-reveal>
-        <Image src={logo} alt="Emblème Dubai Elixir" width={520} height={520} loading="lazy" />
+        <Image src={ritualPhoto} alt="Application de l’élixir Dubai Elixir sur la barbe à la pipette" widths={[480, 760, 1000]} sizes="(min-width: 900px) 520px, 92vw" quality={72} loading="lazy" />
       </div>
       <div>
         <div class="section-head" data-reveal>
@@ -269,7 +270,7 @@ const pillars = [
 
   .hero__visual { position: relative; width: 100%; max-width: 500px; justify-self: center; padding: 0 22px 34px; }
   .hero__card { position: relative; display: block; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 50px 120px -40px rgba(212, 165, 55, 0.5); }
-  .hero__card img { width: 100%; transition: transform 1.2s var(--ease); }
+  .hero__card img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 28% center; transition: transform 1.2s var(--ease); }
   .hero__card:hover img { transform: scale(1.04); }
   .hero__tag { position: absolute; left: 16px; top: 16px; display: grid; gap: 2px; padding: 10px 14px; border-radius: var(--r); background: rgba(10, 9, 7, 0.78); backdrop-filter: blur(10px); border: 1px solid var(--line); line-height: 1.3; }
   .hero__tag strong { font-weight: 600; }
@@ -296,8 +297,8 @@ const pillars = [
 
   .ritual { display: grid; gap: clamp(32px, 6vw, 90px); align-items: center; }
   @media (min-width: 900px) { .ritual { grid-template-columns: 0.85fr 1.15fr; } }
-  .ritual__media { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-xl); border: 1px solid var(--line-soft); background: radial-gradient(circle at 50% 50%, rgba(212, 165, 55, 0.16), transparent 62%), var(--surface); }
-  .ritual__media img { width: 72%; }
+  .ritual__media { aspect-ratio: 1; border-radius: var(--r-xl); border: 1px solid var(--line); overflow: hidden; }
+  .ritual__media img { width: 100%; height: 100%; object-fit: cover; }
   .steps { display: grid; }
   .steps li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding-block: 22px; border-bottom: 1px solid var(--line-soft); align-items: start; }
   .steps li:first-child { border-top: 1px solid var(--line-soft); }

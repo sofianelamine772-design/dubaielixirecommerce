@@ -4,8 +4,8 @@
  * À VÉRIFIER avant mise en ligne : prix, contenances, ingrédients et notes parfumées
  * sont des valeurs de départ, à remplacer par les vraies.
  *
- * Photo réelle : déposer le fichier dans /public/produits/ et renseigner `image`
- * (ex. image: '/produits/elixir-de-pousse.jpg'). Sans `image`, un visuel est dessiné.
+ * Photos : les fichiers de /public/produits/ sont fabriqués par « npm run photos » à partir
+ * de src/assets/photos/. Sans `image`, un visuel est dessiné (accessoires).
  */
 export type Variant = { id: string; label: string; price: number; compareAt?: number };
 
@@ -23,6 +23,8 @@ export type Product = {
   kicker: string;
   badge?: string;
   image?: string;
+  /** Autres photos de la fiche produit (la première est l'image principale) */
+  gallery?: string[];
   category: Category;
   /** Visuel dessiné tant qu'il n'y a pas de photo */
   art: { kind: 'bottle' | 'duo' | 'roller' | 'trimmer' | 'brush' | 'kit'; liquid?: string; glow: string };
@@ -47,6 +49,8 @@ export const products: Product[] = [
     badge: 'Best-seller',
     short: 'L’huile concentrée qui accompagne la pousse et densifie l’apparence des cheveux et de la barbe.',
     category: 'elixirs',
+    image: '/produits/elixir-de-pousse.jpg',
+    gallery: ['/produits/elixir-de-pousse.jpg', '/produits/ambiance-salon.jpg', '/produits/ambiance-miroir.jpg'],
     art: { kind: 'bottle', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Élixir de Pousse cheveux et barbe | Huile de pousse parfumée',
     seoDescription:
@@ -93,6 +97,8 @@ export const products: Product[] = [
     badge: 'Nouveau',
     short: 'Le soin quotidien qui adoucit, fait briller et parfume les cheveux et la barbe toute la journée.',
     category: 'elixirs',
+    image: '/produits/ambiance-marbre.jpg',
+    gallery: ['/produits/ambiance-marbre.jpg', '/produits/ambiance-soin.jpg', '/produits/elixir-de-pousse.jpg'],
     art: { kind: 'bottle', liquid: '#a8572a', glow: '#e0a86a' },
     seoTitle: 'Élixir de Soin Parfumé cheveux et barbe | Huile parfumée',
     seoDescription:
@@ -139,6 +145,8 @@ export const products: Product[] = [
     badge: 'Économisez 15 %',
     short: 'Les deux élixirs réunis : la pousse le soir, le soin parfumé le matin. Le rituel complet.',
     category: 'coffrets',
+    image: '/produits/duo-rituel.jpg',
+    gallery: ['/produits/duo-rituel.jpg', '/produits/ambiance-salon.jpg', '/produits/ambiance-soin.jpg'],
     art: { kind: 'duo', glow: '#d4a537' },
     seoTitle: 'Coffret Duo Rituel : élixir de pousse + soin parfumé',
     seoDescription:
@@ -180,6 +188,8 @@ export const products: Product[] = [
     badge: 'Le plus efficace',
     category: 'coffrets',
     short: 'L’Élixir de Pousse et le Derma Roller réunis : la routine pousse complète pour la barbe et le cuir chevelu.',
+    image: '/produits/kit-pousse-complet.jpg',
+    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/ambiance-miroir.jpg'],
     art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Kit pousse barbe : élixir de pousse + derma roller',
     seoDescription:

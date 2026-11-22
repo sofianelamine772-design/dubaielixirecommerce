@@ -15,6 +15,7 @@ const img = productImage(p);
 const v0 = p.variants[0];
 const others = [...products.filter((o) => o.slug !== p.slug && o.category !== p.category), ...products.filter((o) => o.slug !== p.slug && o.category === p.category)].slice(0, 4);
 const several = p.variants.length > 1;
+const gallery = p.gallery ?? [img];
 const crumbs = [
   { name: 'Boutique', href: '/boutique/' },
   { name: p.name, href: `/produits/${p.slug}/` },
@@ -37,8 +38,17 @@ const icons = ['sprout', 'sparkle', 'shield', 'flame'];
       <div class="pdp__gallery">
         <div class="pdp__img">
           {p.badge && <span class="badge">{p.badge}</span>}
-          <img src={img} alt={`${p.name} Dubai Elixir, ${p.kicker.toLowerCase()}`} width="800" height="1000" fetchpriority="high" />
+          <img src={img} alt={`${p.name} Dubai Elixir, ${p.kicker.toLowerCase()}`} width="1000" height="1250" fetchpriority="high" data-gallery-main />
         </div>
+        {gallery.length > 1 && (
+          <div class="thumbs" role="group" aria-label="Photos du produit">
+            {gallery.map((g, i) => (
+              <button type="button" class="thumb" data-gallery-thumb={g} aria-label={`Photo ${i + 1} sur ${gallery.length}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <img src={g} alt="" width="100" height="125" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div class="pdp__info">
@@ -235,6 +245,16 @@ const icons = ['sprout', 'sparkle', 'shield', 'flame'];
 </Base>
 
 <script>
+  // Galerie : un clic sur une vignette change la grande photo.
+  const mainImg = document.querySelector<HTMLImageElement>('[data-gallery-main]');
+  const thumbs = document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]');
+  thumbs.forEach((t) =>
+    t.addEventListener('click', () => {
+      if (mainImg) mainImg.src = t.dataset.galleryThumb!;
+      thumbs.forEach((o) => o.setAttribute('aria-pressed', String(o === t)));
+    }),
+  );
+
   const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   const form = document.querySelector<HTMLFormElement>('[data-product-form]');
   if (form) {
@@ -280,7 +300,12 @@ const icons = ['sprout', 'sparkle', 'shield', 'flame'];
   .pdp { display: grid; gap: clamp(26px, 5vw, 72px); padding-bottom: clamp(40px, 6vw, 80px); }
   @media (min-width: 900px) { .pdp { grid-template-columns: 1.05fr 0.95fr; align-items: start; } .pdp__gallery { position: sticky; top: calc(var(--header-h) + 20px); } }
   .pdp__img { position: relative; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); background: #000; }
-  .pdp__img img { width: 100%; }
+  .pdp__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; }
+  .thumb { flex: none; width: 76px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-soft); opacity: 0.6; transition: opacity 0.2s, border-color 0.2s; }
+  .thumb img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .thumb:hover { opacity: 1; }
+  .thumb[aria-pressed='true'] { opacity: 1; border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
   .pdp__info { display: grid; gap: 14px; align-content: start; }
   .pdp__price { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 500; margin-top: 4px; }
   .pdp__price s { color: var(--muted); font-size: 1.15rem; font-weight: 400; }

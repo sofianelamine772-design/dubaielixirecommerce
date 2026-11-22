@@ -45,7 +45,7 @@ function bottle(id: string, name: string, liquid: string) {
   </g>`;
 }
 
-function roller(id: string) {
+export function roller(id: string) {
   const needles = Array.from({ length: 5 }, (_, r) =>
     Array.from({ length: 12 }, (_, c) => `<circle cx="${(316 + c * 15.3 + (r % 2) * 7).toFixed(1)}" cy="${292 + r * 17}" r="2.4"/>`).join(''),
   ).join('');
@@ -109,10 +109,10 @@ function brush(id: string) {
   </g>`;
 }
 
-/** Visuel produit dessiné, utilisé tant qu'il n'y a pas de vraie photo. */
-export function bottleSvg(p: Product) {
-  const id = p.slug.replace(/[^a-z]/g, '').slice(0, 10);
-  const rand = rng([...p.slug].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+/** Décor commun à tous les visuels : fond sombre, halo, poussière d'or et arcs du logo. */
+export function backdropSvg(slug: string, glow: string, subject = '', label = '') {
+  const id = slug.replace(/[^a-z]/g, '').slice(0, 10);
+  const rand = rng([...slug].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
   const dust = Array.from({ length: 260 }, () => {
     // Poussière concentrée en haut à gauche et en bas à droite, comme sur la carte de la marque.
     const corner = rand() > 0.5;
@@ -126,24 +126,26 @@ export function bottleSvg(p: Product) {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" opacity="${o.toFixed(2)}"/>`;
   }).join('');
 
-  const liquid = p.art.liquid ?? '#c98a1e';
-  const subject = {
-    bottle: () => bottle(id, p.name, liquid),
-    duo: () =>
-      `<g transform="translate(-118 96) scale(.86)">${bottle(id, 'Élixir de Pousse', '#c98a1e')}</g>
-       <g transform="translate(230 96) scale(.86)">${bottle(id, 'Élixir de Soin Parfumé', '#a8572a')}</g>`,
-    kit: () =>
-      `<g transform="translate(-124 96) scale(.86)">${bottle(id, 'Élixir de Pousse', liquid)}</g>
-       <g transform="translate(262 122) scale(.82)">${roller(id)}</g>`,
-    roller: () => roller(id),
-    trimmer: () => trimmer(id),
-    brush: () => brush(id),
-  }[p.art.kind]();
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="${esc(label)}">
+  <defs>${defs(id, glow)}</defs>
+  <rect width="800" height="1000" fill="#050505"/>
+  <rect width="800" height="1000" fill="url(#bg-${id})"/>
+  <g fill="#d9ae45">${dust}</g>
+  <g fill="none" stroke="url(#gold-${id})" stroke-linecap="round" opacity=".8">
+    <path d="M118 470a300 300 0 0 1 564 0" stroke-width="3"/>
+    <path d="M104 486a316 316 0 0 1 588-10" stroke-width="1.500"/>
+    <path d="M124 700a300 300 0 0 0 552 0" stroke-width="3"/>
+    <path d="M110 690a320 320 0 0 0 584 8" stroke-width="1.500"/>
+  </g>
+  ${subject}
+</svg>`;
+}
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="${esc(p.name)} Dubai Elixir">
-  <defs>
+/** Dégradés partagés par le décor et les objets dessinés. */
+export function defs(id: string, glow = '#d4a537') {
+  return `
     <radialGradient id="bg-${id}" cx="50%" cy="56%" r="62%">
-      <stop offset="0" stop-color="${p.art.glow}" stop-opacity=".3"/>
+      <stop offset="0" stop-color="${glow}" stop-opacity=".3"/>
       <stop offset=".45" stop-color="#1a1306" stop-opacity=".9"/>
       <stop offset="1" stop-color="#050505"/>
     </radialGradient>
@@ -158,17 +160,24 @@ export function bottleSvg(p: Product) {
     </linearGradient>
     <linearGradient id="wood-${id}" x1="0" x2="1" y1="0" y2="1">
       <stop offset="0" stop-color="#8a5526"/><stop offset=".5" stop-color="#5e3716"/><stop offset="1" stop-color="#34200d"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="1000" fill="#050505"/>
-  <rect width="800" height="1000" fill="url(#bg-${id})"/>
-  <g fill="#d9ae45">${dust}</g>
-  <g fill="none" stroke="url(#gold-${id})" stroke-linecap="round" opacity=".8">
-    <path d="M118 470a300 300 0 0 1 564 0" stroke-width="3"/>
-    <path d="M104 486a316 316 0 0 1 588-10" stroke-width="1.500"/>
-    <path d="M124 700a300 300 0 0 0 552 0" stroke-width="3"/>
-    <path d="M110 690a320 320 0 0 0 584 8" stroke-width="1.500"/>
-  </g>
-  ${subject}
-</svg>`;
+    </linearGradient>`;
+}
+
+/** Visuel produit dessiné, utilisé tant qu'il n'y a pas de vraie photo. */
+export function bottleSvg(p: Product) {
+  const id = p.slug.replace(/[^a-z]/g, '').slice(0, 10);
+  const liquid = p.art.liquid ?? '#c98a1e';
+  const subject = {
+    bottle: () => bottle(id, p.name, liquid),
+    duo: () =>
+      `<g transform="translate(-118 96) scale(.86)">${bottle(id, 'Élixir de Pousse', '#c98a1e')}</g>
+       <g transform="translate(230 96) scale(.86)">${bottle(id, 'Élixir de Soin Parfumé', '#a8572a')}</g>`,
+    kit: () =>
+      `<g transform="translate(-124 96) scale(.86)">${bottle(id, 'Élixir de Pousse', liquid)}</g>
+       <g transform="translate(262 122) scale(.82)">${roller(id)}</g>`,
+    roller: () => roller(id),
+    trimmer: () => trimmer(id),
+    brush: () => brush(id),
+  }[p.art.kind]();
+  return backdropSvg(p.slug, p.art.glow, subject, `${p.name} Dubai Elixir`);
 }
