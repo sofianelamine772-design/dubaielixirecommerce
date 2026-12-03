@@ -22,7 +22,7 @@ export const site = {
 
   // À VÉRIFIER : conditions de livraison (montants en euros).
   shipping: {
-    freeFrom: 45,
+    freeFrom: 40,
     /** Point Relais ou Locker Mondial Relay */
     relayRate: 4.59,
     /** Livraison à domicile */
@@ -36,7 +36,7 @@ export const site = {
   mondialRelay: { brand: 'BDTEST' },
 
   announcements: [
-    'Livraison offerte dès 45 € d’achat',
+    'Livraison offerte dès 40 € d’achat',
     'Livraison en Point Relais et Locker Mondial Relay',
     'Cheveux et barbe : un seul élixir, deux rituels',
   ],

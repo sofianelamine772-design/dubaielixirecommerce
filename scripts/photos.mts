@@ -20,18 +20,8 @@ const meta = async (b: Buffer) => (await sharp(b).metadata()).width!;
   const w = await meta(f);
   await save(backdrop('elixir-de-pousse').composite([{ input: shadow(500, 230) }, { input: f, left: Math.round((W - w) / 2), top: 132 }]), 'elixir-de-pousse');
 }
-// Duo : deux flacons
-{
-  const f = await flacon(860);
-  const w = await meta(f);
-  await save(backdrop('duo-rituel').composite([
-    { input: shadow(330, 190) }, { input: shadow(670, 190) },
-    { input: f, left: Math.round(330 - w / 2), top: 270 },
-    { input: f, left: Math.round(670 - w / 2), top: 270 },
-  ]), 'duo-rituel');
-}
-// Kit et derma roller : vraies photos, recadrées en 4:5 au centre
-for (const [name, file] of [['kit-pousse-complet', 'kit'], ['kit-usage', 'kit-usage'], ['derma-roller', 'derma-roller']] as const) {
+// Duo, kit et derma roller : vraies photos, recadrées en 4:5 au centre
+for (const [name, file] of [['duo-rituel', 'duo'], ['kit-pousse-complet', 'kit'], ['kit-usage', 'kit-usage'], ['derma-roller', 'derma-roller']] as const) {
   await save(sharp(src(file)).resize(W, H, { fit: 'cover', position: 'centre' }), name);
 }
 // Photos d'ambiance recadrées en 4:5 pour les galeries (left = part de la largeur ignorée à gauche)

@@ -142,7 +142,7 @@ export const products: Product[] = [
     slug: 'duo-rituel',
     name: 'Le Duo Rituel',
     kicker: 'Coffret pousse + soin',
-    badge: 'Économisez 15 %',
+    badge: 'Livraison offerte',
     short: 'Les deux élixirs réunis : la pousse le soir, le soin parfumé le matin. Le rituel complet.',
     category: 'coffrets',
     image: '/produits/duo-rituel.jpg',
@@ -150,12 +150,12 @@ export const products: Product[] = [
     art: { kind: 'duo', glow: '#d4a537' },
     seoTitle: 'Coffret Duo Rituel : élixir de pousse + soin parfumé',
     seoDescription:
-      'Le Duo Rituel Dubai Elixir réunit l’Élixir de Pousse et l’Élixir de Soin Parfumé pour cheveux et barbe. Le rituel complet matin et soir, à prix réduit.',
+      'Le Duo Rituel Dubai Elixir réunit l’Élixir de Pousse et l’Élixir de Soin Parfumé pour cheveux et barbe. Le rituel complet matin et soir, livraison offerte.',
     intro:
       'Tout le rituel Dubai Elixir dans un seul coffret. L’Élixir de Pousse travaille la nuit, l’Élixir de Soin Parfumé prend le relais le matin. Deux gestes, une barbe plus dense, des cheveux plus forts et un parfum qui vous ressemble.',
     benefits: [
       { title: 'Le rituel complet', text: 'Pousse le soir, soin le matin : les deux élixirs se complètent.' },
-      { title: 'Prix coffret', text: '15 % d’économie par rapport à l’achat des deux flacons séparés.' },
+      { title: 'Livraison offerte', text: '40 € tout compris, livraison incluse : moins cher que les deux flacons achetés séparément.' },
       { title: 'Idée cadeau', text: 'Un coffret prêt à offrir, pour lui comme pour elle.' },
       { title: 'Deux parfums accordés', text: 'Les deux sillages ont été pensés pour se superposer.' },
     ],
@@ -167,8 +167,7 @@ export const products: Product[] = [
     scent: { top: 'Bergamote, cardamome', heart: 'Rose, oud', base: 'Ambre, vanille, musc' },
     ingredients: 'Voir la composition de chaque élixir sur sa fiche.',
     variants: [
-      { id: '2x30ml', label: '2 × 30 ml', price: 31.9, compareAt: 37.8 },
-      { id: '2x50ml', label: '2 × 50 ml', price: 47.9, compareAt: 56.8 },
+      { id: '2x30ml', label: '2 × 30 ml', price: 40 },
     ],
     faq: [
       {
@@ -270,42 +269,6 @@ export const products: Product[] = [
       },
     ],
   },
-  {
-    slug: 'brosse-et-peigne',
-    name: 'Brosse & Peigne à Barbe',
-    kicker: 'Le duo coiffage',
-    category: 'accessoires',
-    short: 'Une brosse et un peigne en bois pour répartir l’élixir, démêler et discipliner la barbe.',
-    art: { kind: 'brush', glow: '#c9914a' },
-    seoTitle: 'Brosse et peigne à barbe en bois',
-    seoDescription:
-      'Brosse & Peigne à Barbe Dubai Elixir : le duo en bois pour répartir l’huile, démêler sans casser et discipliner la barbe au quotidien.',
-    intro:
-      'L’huile fait le soin, la brosse fait le reste. Quelques passages répartissent l’élixir de la racine aux pointes, couchent les poils rebelles et donnent du volume à la barbe. Le peigne en bois démêle les barbes longues sans électricité statique.',
-    benefits: [
-      { title: 'Répartit l’élixir', text: 'Chaque poil reçoit sa part d’huile, jusqu’aux pointes.' },
-      { title: 'Discipline', text: 'Brossée chaque jour, la barbe prend le pli et paraît plus dense.' },
-      { title: 'Sans statique', text: 'Le bois démêle en douceur, là où le plastique électrise et casse.' },
-      { title: 'Format poche', text: 'Le peigne tient dans une poche pour une retouche en journée.' },
-    ],
-    usage: [
-      { title: 'Après l’élixir', text: 'Appliquez l’huile à la main, puis brossez pour la répartir.' },
-      { title: 'Dans le sens du poil', text: 'Du haut vers le bas, des joues vers le menton.' },
-      { title: 'Démêlez au peigne', text: 'Sur barbe longue, en commençant par les pointes.' },
-    ],
-    specs: ['1 brosse en bois', '1 peigne en bois à double denture', 'Nettoyage à sec, ne pas tremper'],
-    variants: [{ id: 'duo', label: 'Brosse + peigne', price: 12.9 }],
-    faq: [
-      {
-        q: 'Brosse ou peigne : lequel utiliser ?',
-        a: 'La brosse pour les barbes courtes à moyennes et pour répartir l’huile. Le peigne pour démêler et coiffer les barbes longues.',
-      },
-      {
-        q: 'Peut-on les utiliser sur les cheveux ?',
-        a: 'Le peigne convient très bien aux cheveux courts. La brosse est pensée pour la barbe.',
-      },
-    ],
-  },
 ];
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug)!;
@@ -328,7 +291,7 @@ export const generalFaq = [
   },
   {
     q: 'Quels sont les délais de livraison ?',
-    a: 'Les commandes sont expédiées sous 24 h et livrées en 2 à 4 jours ouvrés en France métropolitaine. La livraison est offerte dès 45 € d’achat.',
+    a: 'Les commandes sont expédiées sous 24 h et livrées en 2 à 4 jours ouvrés en France métropolitaine. La livraison est offerte dès 40 € d’achat.',
   },
   {
     q: 'Comment conserver mon élixir ?',

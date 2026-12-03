@@ -13,7 +13,7 @@ import { products, generalFaq, productImage, fromPrice } from '../data/products'
 import { faqSchema } from '../lib/schema';
 
 const hero = products[0];
-const heroExtras = ['derma-roller', 'brosse-et-peigne'].map((s) => products.find((p) => p.slug === s)!);
+const heroExtras = ['derma-roller', 'kit-pousse-complet'].map((s) => products.find((p) => p.slug === s)!);
 const posts = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const faq = generalFaq.slice(0, 5);
 const words = ['Pousse', 'Soin', 'Parfum', 'Cheveux', 'Barbe', 'Derma roller', 'Oud & ambre'];
