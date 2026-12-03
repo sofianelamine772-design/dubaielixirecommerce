@@ -49,8 +49,8 @@ export const products: Product[] = [
     badge: 'Best-seller',
     short: 'L’huile concentrée qui accompagne la pousse et densifie l’apparence des cheveux et de la barbe.',
     category: 'elixirs',
-    image: '/produits/elixir-de-pousse.jpg',
-    gallery: ['/produits/elixir-de-pousse.jpg', '/produits/ambiance-salon.jpg', '/produits/ambiance-miroir.jpg'],
+    image: '/produits/ambiance-salon.jpg',
+    gallery: ['/produits/ambiance-salon.jpg', '/produits/ambiance-miroir.jpg', '/produits/kit-usage.jpg'],
     art: { kind: 'bottle', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Élixir de Pousse cheveux et barbe | Huile de pousse parfumée',
     seoDescription:
@@ -72,7 +72,7 @@ export const products: Product[] = [
     ingredients:
       'Huile de ricin, huile de nigelle, huile d’argan, huile de jojoba, huile de moutarde, vitamine E, parfum.',
     variants: [
-      { id: '30ml', label: '30 ml', price: 19.9 },
+      { id: '30ml', label: '30 ml', price: 20 },
       { id: '50ml', label: '50 ml', price: 29.9 },
     ],
     faq: [
@@ -98,7 +98,7 @@ export const products: Product[] = [
     short: 'Le soin quotidien qui adoucit, fait briller et parfume les cheveux et la barbe toute la journée.',
     category: 'elixirs',
     image: '/produits/ambiance-marbre.jpg',
-    gallery: ['/produits/ambiance-marbre.jpg', '/produits/ambiance-soin.jpg', '/produits/elixir-de-pousse.jpg'],
+    gallery: ['/produits/ambiance-marbre.jpg', '/produits/ambiance-soin.jpg'],
     art: { kind: 'bottle', liquid: '#a8572a', glow: '#e0a86a' },
     seoTitle: 'Élixir de Soin Parfumé cheveux et barbe | Huile parfumée',
     seoDescription:
@@ -189,7 +189,7 @@ export const products: Product[] = [
     category: 'coffrets',
     short: 'L’Élixir de Pousse et le Derma Roller réunis : la routine pousse complète pour la barbe et le cuir chevelu.',
     image: '/produits/kit-pousse-complet.jpg',
-    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/ambiance-miroir.jpg'],
+    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg', '/produits/ambiance-miroir.jpg'],
     art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Kit pousse barbe : élixir de pousse + derma roller',
     seoDescription:
@@ -210,7 +210,7 @@ export const products: Product[] = [
     scent: { top: 'Bergamote, safran', heart: 'Rose, oud', base: 'Ambre, musc' },
     ingredients: 'Voir la composition de l’Élixir de Pousse sur sa fiche.',
     specs: ['1 Élixir de Pousse 30 ml', '1 Derma Roller 0,5 mm avec étui'],
-    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 29.9, compareAt: 34.8 }],
+    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 25, compareAt: 34.9 }],
     faq: [
       {
         q: 'Peut-on appliquer l’élixir juste après le derma roller ?',
@@ -229,6 +229,8 @@ export const products: Product[] = [
     badge: 'Nouveau',
     category: 'accessoires',
     short: 'Le rouleau à micro-aiguilles 0,5 mm qui prépare la peau de la barbe et du cuir chevelu.',
+    image: '/produits/derma-roller.jpg',
+    gallery: ['/produits/derma-roller.jpg', '/produits/kit-usage.jpg'],
     art: { kind: 'roller', glow: '#d4a537' },
     seoTitle: 'Derma roller barbe et cheveux 0,5 mm',
     seoDescription:
@@ -265,47 +267,6 @@ export const products: Product[] = [
       {
         q: 'Quand faut-il le remplacer ?',
         a: 'Après 10 à 15 utilisations, ou dès qu’une aiguille semble tordue. Des aiguilles émoussées abîment la peau.',
-      },
-    ],
-  },
-  {
-    slug: 'tondeuse-barbe',
-    name: 'Tondeuse à Barbe',
-    kicker: 'Précision & contours',
-    category: 'accessoires',
-    short: 'La tondeuse sans fil pour tailler, dégrader et dessiner les contours de la barbe.',
-    art: { kind: 'trimmer', glow: '#d4a537' },
-    seoTitle: 'Tondeuse à barbe sans fil de précision',
-    seoDescription:
-      'Tondeuse à Barbe Dubai Elixir : sans fil, lames de précision et sabots réglables pour tailler la barbe et tracer des contours nets. Rechargeable par USB.',
-    intro:
-      'Une barbe qui pousse a besoin d’être entretenue pour paraître dense. Cette tondeuse sans fil taille à la longueur voulue, dégrade les joues et trace des contours nets au niveau du cou et des pommettes. Noire et dorée, elle a sa place à côté de vos élixirs.',
-    benefits: [
-      { title: 'Contours nets', text: 'Une lame fine pour dessiner la ligne des joues et du cou au millimètre.' },
-      { title: 'Longueur réglable', text: 'Plusieurs sabots pour passer de la barbe de trois jours à la barbe longue.' },
-      { title: 'Sans fil', text: 'Rechargeable par USB, elle vous suit en déplacement.' },
-      { title: 'Entretien simple', text: 'Tête amovible, brossette de nettoyage fournie.' },
-    ],
-    usage: [
-      { title: 'Sur barbe sèche', text: 'Peignez la barbe dans le sens du poil avant de tailler.' },
-      { title: 'Du plus long au plus court', text: 'Commencez avec un grand sabot, descendez progressivement.' },
-      { title: 'Finissez par le soin', text: 'Quelques gouttes d’Élixir de Soin Parfumé apaisent la peau après la taille.' },
-    ],
-    specs: [
-      'Sabots de coupe : 1, 2, 3, 6 et 9 mm',
-      'Recharge USB, câble fourni',
-      'Lames en acier inoxydable',
-      'Brossette de nettoyage incluse',
-    ],
-    variants: [{ id: 'noir-or', label: 'Noir & or', price: 39.9 }],
-    faq: [
-      {
-        q: 'Faut-il tailler une barbe que l’on veut faire pousser ?',
-        a: 'Oui, après les quatre premières semaines. Égaliser les longueurs et nettoyer les contours donne tout de suite une impression de densité.',
-      },
-      {
-        q: 'Comment entretenir la tondeuse ?',
-        a: 'Retirez les poils avec la brossette après chaque usage et déposez une goutte d’huile sur les lames une fois par mois.',
       },
     ],
   },

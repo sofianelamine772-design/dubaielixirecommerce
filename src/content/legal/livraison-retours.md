@@ -8,8 +8,8 @@ description: Délais, tarifs de livraison et conditions de retour des commandes 
 - **Zone desservie :** France métropolitaine.
 - **Préparation :** les commandes sont expédiées sous 24 h ouvrées.
 - **Délai :** 2 à 4 jours ouvrés après expédition.
-- **Point Relais ou Locker Mondial Relay :** 3,90 €. Vous choisissez votre point sur la carte au moment de commander.
-- **À domicile :** 4,90 €.
+- **Point Relais ou Locker Mondial Relay :** 4,59 €. Vous choisissez votre point sur la carte au moment de commander.
+- **À domicile :** 4,59 €.
 - **Livraison offerte** dès 45 € d’achat, quel que soit le mode.
 
 Un numéro de suivi vous est communiqué dès l’expédition du colis.
