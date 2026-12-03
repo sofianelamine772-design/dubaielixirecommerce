@@ -43,4 +43,4 @@ Comptez **4 à 8 semaines** d’application quotidienne pour juger. Prenez une p
 
 ## La routine complète
 
-Le soir, l’Élixir de Pousse en massage. Le matin, l’[Élixir de Soin Parfumé](/produits/elixir-de-soin-parfume/) pour la douceur et le parfum. Les deux gestes sont détaillés dans [le rituel](/rituel/#barbe), et réunis dans [Le Duo Rituel](/produits/duo-rituel/).
+Chaque soir, l’[Élixir de Pousse](/produits/elixir-de-pousse/) en massage. Une à deux fois par semaine, le [Derma Roller](/produits/derma-roller/) pour préparer la peau. Les deux gestes sont détaillés dans [le rituel](/rituel/#barbe), et réunis dans [Le Duo Rituel](/produits/duo-rituel/).

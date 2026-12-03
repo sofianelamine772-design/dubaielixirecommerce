@@ -69,7 +69,7 @@ const pillars = [
       <div class="hero__visual">
         <a class="hero__card" href={`/produits/${hero.slug}/`} aria-label={`Voir ${hero.name}`}>
           <Image src={heroPhoto} alt="Un homme applique l’élixir Dubai Elixir sur sa barbe, le flacon noir et or posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
-          <span class="hero__tag"><strong>{hero.name}</strong><span>À partir de {euro(fromPrice(hero))}</span></span>
+          <span class="hero__tag"><strong>{hero.name}</strong><span>{hero.variants.length > 1 ? `À partir de ${euro(fromPrice(hero))}` : euro(fromPrice(hero))}</span></span>
         </a>
         {heroExtras.map((p, i) => (
           <a class={`mini mini--${i}`} href={`/produits/${p.slug}/`}>

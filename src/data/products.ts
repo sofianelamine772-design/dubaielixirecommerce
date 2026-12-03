@@ -11,7 +11,7 @@ export type Variant = { id: string; label: string; price: number; compareAt?: nu
 
 export type Category = 'elixirs' | 'accessoires' | 'coffrets';
 export const categories: { id: Category; label: string; title: string; intro: string }[] = [
-  { id: 'elixirs', label: 'Élixirs', title: 'Les élixirs', intro: 'Les huiles de pousse et de soin parfumées, pour cheveux et barbe.' },
+  { id: 'elixirs', label: 'Élixirs', title: 'Les élixirs', intro: 'L’huile de pousse parfumée, pour cheveux et barbe.' },
   { id: 'accessoires', label: 'Accessoires', title: 'Les accessoires', intro: 'Les outils qui préparent la peau, taillent et disciplinent.' },
   { id: 'coffrets', label: 'Coffrets et kits', title: 'Coffrets et kits', intro: 'Les routines complètes, à prix réduit.' },
 ];
@@ -73,7 +73,6 @@ export const products: Product[] = [
       'Huile de ricin, huile de nigelle, huile d’argan, huile de jojoba, huile de moutarde, vitamine E, parfum.',
     variants: [
       { id: '30ml', label: '30 ml', price: 20 },
-      { id: '50ml', label: '50 ml', price: 29.9 },
     ],
     faq: [
       {
@@ -91,96 +90,47 @@ export const products: Product[] = [
     ],
   },
   {
-    slug: 'elixir-de-soin-parfume',
-    name: 'Élixir de Soin Parfumé',
-    kicker: 'Cheveux & barbe',
-    badge: 'Nouveau',
-    short: 'Le soin quotidien qui adoucit, fait briller et parfume les cheveux et la barbe toute la journée.',
-    category: 'elixirs',
-    image: '/produits/ambiance-marbre.jpg',
-    gallery: ['/produits/ambiance-marbre.jpg', '/produits/ambiance-soin.jpg'],
-    art: { kind: 'bottle', liquid: '#a8572a', glow: '#e0a86a' },
-    seoTitle: 'Élixir de Soin Parfumé cheveux et barbe | Huile parfumée',
+    slug: 'duo-rituel',
+    name: 'Le Duo Rituel',
+    kicker: '2 élixirs + derma roller',
+    badge: 'Livraison offerte',
+    short: 'Deux Élixirs de Pousse et un Derma Roller : la routine pousse complète pour plusieurs mois, livraison offerte.',
+    category: 'coffrets',
+    image: '/produits/duo-rituel.jpg',
+    gallery: ['/produits/duo-rituel.jpg', '/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg'],
+    art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
+    seoTitle: 'Coffret Duo Rituel : 2 élixirs de pousse + derma roller',
     seoDescription:
-      'Élixir de Soin Parfumé Dubai Elixir : huile de soin parfumée pour cheveux et barbe. Adoucit, discipline, fait briller et laisse un parfum oriental longue tenue.',
+      'Le Duo Rituel Dubai Elixir : deux Élixirs de Pousse 30 ml et un Derma Roller 0,5 mm pour la barbe et les cheveux. La routine pousse complète, livraison offerte.',
     intro:
-      'Le geste de finition. Une huile légère qui discipline la barbe, dompte les frisottis et dépose sur les cheveux un voile brillant et parfumé. Elle pénètre vite, ne colle pas, et son parfum vous suit jusqu’au soir.',
+      'Le coffret pour ceux qui s’y mettent sérieusement. Deux flacons d’Élixir de Pousse pour tenir la durée, et le Derma Roller qui prépare la peau une à deux fois par semaine. Tout ce qu’il faut pour une barbe visuellement plus pleine et des cheveux plus forts, livré chez vous sans frais.',
     benefits: [
-      { title: 'Douceur immédiate', text: 'La barbe rêche s’assouplit dès la première application. Fini les démangeaisons.' },
-      { title: 'Brillance sans gras', text: 'Un fini satiné, jamais huileux, sur cheveux comme sur barbe.' },
-      { title: 'Parfum longue tenue', text: 'Des notes orientales qui restent dans le poil plusieurs heures.' },
-      { title: 'Discipline', text: 'Les poils rebelles et les frisottis se placent, la coupe reste nette.' },
+      { title: 'La routine complète', text: 'Le roller prépare la peau, l’élixir la nourrit : les deux gestes se renforcent.' },
+      { title: 'Deux flacons', text: 'De quoi tenir plusieurs mois de massage quotidien, sans rupture.' },
+      { title: 'Livraison offerte', text: '40 € tout compris, au lieu de 50,99 € pour les trois produits achetés séparément.' },
+      { title: 'Idée cadeau', text: 'Un coffret prêt à offrir, pour lui comme pour elle.' },
     ],
     usage: [
-      { title: 'Chauffez', text: '2 à 4 gouttes au creux de la main, frottez pour réchauffer l’huile.' },
-      { title: 'Appliquez', text: 'Sur barbe sèche ou cheveux essorés, de la racine vers les pointes.' },
-      { title: 'Coiffez', text: 'Peignez ou brossez pour répartir. Pas de rinçage.' },
+      { title: 'Chaque soir', text: 'Massez 3 à 5 gouttes d’Élixir de Pousse pendant deux minutes.' },
+      { title: '1 à 2 soirs par semaine', text: 'Passez le Derma Roller sur peau propre et sèche, sans appuyer.' },
+      { title: 'Laissez la peau se reposer', text: 'Pas d’élixir juste après le roller : attendez le lendemain.' },
     ],
-    scent: { top: 'Cardamome, poivre rose', heart: 'Oud, cuir doux', base: 'Vanille, bois de santal' },
-    ingredients:
-      'Huile d’argan, huile de jojoba, huile d’amande douce, huile de pépins de raisin, vitamine E, parfum.',
-    variants: [
-      { id: '30ml', label: '30 ml', price: 17.9 },
-      { id: '50ml', label: '50 ml', price: 26.9 },
-    ],
+    scent: { top: 'Bergamote, safran', heart: 'Rose, oud', base: 'Ambre, musc' },
+    ingredients: 'Voir la composition de l’Élixir de Pousse sur sa fiche.',
+    specs: ['2 Élixirs de Pousse 30 ml', '1 Derma Roller 0,5 mm avec étui'],
+    variants: [{ id: 'coffret', label: '2 élixirs 30 ml + roller', price: 40, compareAt: 50.99 }],
     faq: [
       {
-        q: 'Peut-on l’utiliser tous les jours ?',
-        a: 'Oui, il est fait pour ça. Une application le matin suffit, deux si votre barbe est très sèche.',
+        q: 'Combien de temps dure le coffret ?',
+        a: 'En usage quotidien sur la barbe, comptez environ trois à quatre mois avec les deux flacons de 30 ml.',
       },
       {
-        q: 'Le parfum est-il fort ?',
-        a: 'Il est présent mais pas envahissant : on le sent de près, il ne remplace pas votre parfum et ne le couvre pas.',
-      },
-      {
-        q: 'Convient-il aux cheveux bouclés ou crépus ?',
-        a: 'Oui. Appliquez-le sur cheveux humides pour sceller l’hydratation, puis sur cheveux secs en finition.',
+        q: 'Peut-on appliquer l’élixir juste après le derma roller ?',
+        a: 'Nous conseillons d’attendre le lendemain. Après le roller, la peau est sensibilisée : laissez-la s’apaiser avant d’appliquer une huile parfumée.',
       },
     ],
   },
   {
-    slug: 'duo-rituel',
-    name: 'Le Duo Rituel',
-    kicker: 'Coffret pousse + soin',
-    badge: 'Livraison offerte',
-    short: 'Les deux élixirs réunis : la pousse le soir, le soin parfumé le matin. Le rituel complet.',
-    category: 'coffrets',
-    image: '/produits/duo-rituel.jpg',
-    gallery: ['/produits/duo-rituel.jpg', '/produits/ambiance-salon.jpg', '/produits/ambiance-soin.jpg'],
-    art: { kind: 'duo', glow: '#d4a537' },
-    seoTitle: 'Coffret Duo Rituel : élixir de pousse + soin parfumé',
-    seoDescription:
-      'Le Duo Rituel Dubai Elixir réunit l’Élixir de Pousse et l’Élixir de Soin Parfumé pour cheveux et barbe. Le rituel complet matin et soir, livraison offerte.',
-    intro:
-      'Tout le rituel Dubai Elixir dans un seul coffret. L’Élixir de Pousse travaille la nuit, l’Élixir de Soin Parfumé prend le relais le matin. Deux gestes, une barbe plus dense, des cheveux plus forts et un parfum qui vous ressemble.',
-    benefits: [
-      { title: 'Le rituel complet', text: 'Pousse le soir, soin le matin : les deux élixirs se complètent.' },
-      { title: 'Livraison offerte', text: '40 € tout compris, livraison incluse : moins cher que les deux flacons achetés séparément.' },
-      { title: 'Idée cadeau', text: 'Un coffret prêt à offrir, pour lui comme pour elle.' },
-      { title: 'Deux parfums accordés', text: 'Les deux sillages ont été pensés pour se superposer.' },
-    ],
-    usage: [
-      { title: 'Le soir', text: 'Élixir de Pousse : massez 2 minutes sur la peau, laissez agir toute la nuit.' },
-      { title: 'Le matin', text: 'Élixir de Soin Parfumé : quelques gouttes sur barbe et longueurs.' },
-      { title: 'Chaque semaine', text: 'Un bain d’huile de 30 minutes avant le shampoing pour les cheveux.' },
-    ],
-    scent: { top: 'Bergamote, cardamome', heart: 'Rose, oud', base: 'Ambre, vanille, musc' },
-    ingredients: 'Voir la composition de chaque élixir sur sa fiche.',
-    variants: [
-      { id: '2x30ml', label: '2 × 30 ml', price: 40 },
-    ],
-    faq: [
-      {
-        q: 'Peut-on mélanger les deux élixirs ?',
-        a: 'Mieux vaut les alterner : la pousse le soir pour laisser agir, le soin le matin pour le fini et le parfum.',
-      },
-      {
-        q: 'Combien de temps dure le coffret ?',
-        a: 'En usage quotidien sur la barbe, comptez environ deux mois pour le format 2 × 30 ml.',
-      },
-    ],
-  },
-{
     slug: 'kit-pousse-complet',
     name: 'Kit Pousse Complet',
     kicker: 'Élixir + derma roller',
@@ -209,7 +159,7 @@ export const products: Product[] = [
     scent: { top: 'Bergamote, safran', heart: 'Rose, oud', base: 'Ambre, musc' },
     ingredients: 'Voir la composition de l’Élixir de Pousse sur sa fiche.',
     specs: ['1 Élixir de Pousse 30 ml', '1 Derma Roller 0,5 mm avec étui'],
-    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 25, compareAt: 34.9 }],
+    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 25, compareAt: 30.99 }],
     faq: [
       {
         q: 'Peut-on appliquer l’élixir juste après le derma roller ?',
@@ -253,7 +203,7 @@ export const products: Product[] = [
       'Livré avec étui de protection',
       'Usage strictement personnel',
     ],
-    variants: [{ id: '05mm', label: '0,5 mm', price: 14.9 }],
+    variants: [{ id: '05mm', label: '0,5 mm', price: 10.99 }],
     faq: [
       {
         q: 'Est-ce que le derma roller fait mal ?',

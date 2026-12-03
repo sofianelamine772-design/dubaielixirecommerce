@@ -4,7 +4,7 @@ description: "Texture, composition, tenue du parfum : les critères pour choisir
 date: 2026-10-27
 category: Parfum
 readingTime: 4
-product: elixir-de-soin-parfume
+product: elixir-de-pousse
 ---
 
 Une huile à barbe est placée juste sous le nez : son parfum, vous allez le sentir toute la journée. Autant bien la choisir. Voici les quatre critères qui comptent, dans l’ordre.
@@ -31,7 +31,7 @@ Les huiles à barbe se répartissent en trois grandes familles :
 - **Fraîche** : agrumes, menthe. Agréable le matin, tient peu.
 - **Orientale** : oud, ambre, musc, vanille. Chaude, enveloppante, et surtout celle qui tient le plus longtemps dans le poil.
 
-C’est cette dernière que nous avons choisie pour l’[Élixir de Soin Parfumé](/produits/elixir-de-soin-parfume/) : la tradition orientale du parfum pour barbe ne doit rien au hasard.
+C’est cette dernière que nous avons choisie pour l’[Élixir de Pousse](/produits/elixir-de-pousse/) : la tradition orientale du parfum pour barbe ne doit rien au hasard.
 
 ## 4. La tenue
 

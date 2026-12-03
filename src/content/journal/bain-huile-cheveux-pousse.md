@@ -33,4 +33,4 @@ Le **ricin** pour la densité, la **nigelle** pour le cuir chevelu, l’**argan*
 
 ## Et après le shampoing ?
 
-Deux gouttes d’[Élixir de Soin Parfumé](/produits/elixir-de-soin-parfume/) sur les pointes encore humides : elles scellent l’hydratation et parfument les cheveux pour la journée. Tout le détail est dans [le rituel cheveux](/rituel/#cheveux).
+Deux gouttes d’[Élixir de Pousse](/produits/elixir-de-pousse/) sur les pointes encore humides : elles scellent l’hydratation et parfument les cheveux pour la journée. Tout le détail est dans [le rituel cheveux](/rituel/#cheveux).
