@@ -6,14 +6,14 @@ import ProductCard from '../components/ProductCard.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import dust from '../assets/dust.png';
-import heroPhoto from '../assets/photos/miroir.png';
+import heroPhoto from '../assets/photos/kit-usage.png';
 import ritualPhoto from '../assets/photos/soin.png';
 import { site, euro } from '../config';
 import { products, generalFaq, productImage, fromPrice } from '../data/products';
 import { faqSchema } from '../lib/schema';
 
 const hero = products[0];
-const heroExtras = ['derma-roller', 'kit-pousse-complet'].map((s) => products.find((p) => p.slug === s)!);
+const heroExtras = ['elixir-de-pousse', 'duo-rituel'].map((s) => products.find((p) => p.slug === s)!);
 const posts = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const faq = generalFaq.slice(0, 5);
 const words = ['Pousse', 'Soin', 'Parfum', 'Cheveux', 'Barbe', 'Derma roller', 'Oud & ambre'];
@@ -68,7 +68,7 @@ const pillars = [
 
       <div class="hero__visual">
         <a class="hero__card" href={`/produits/${hero.slug}/`} aria-label={`Voir ${hero.name}`}>
-          <Image src={heroPhoto} alt="Un homme applique l’élixir Dubai Elixir sur sa barbe, le flacon noir et or posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
+          <Image src={heroPhoto} alt="Un homme passe le derma roller sur sa barbe, le flacon d’élixir Dubai Elixir posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
           <span class="hero__tag"><strong>{hero.name}</strong><span>{hero.variants.length > 1 ? `À partir de ${euro(fromPrice(hero))}` : euro(fromPrice(hero))}</span></span>
         </a>
         {heroExtras.map((p, i) => (

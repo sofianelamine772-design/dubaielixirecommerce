@@ -11,9 +11,9 @@ export type Variant = { id: string; label: string; price: number; compareAt?: nu
 
 export type Category = 'elixirs' | 'accessoires' | 'coffrets';
 export const categories: { id: Category; label: string; title: string; intro: string }[] = [
+  { id: 'coffrets', label: 'Coffrets et kits', title: 'Coffrets et kits', intro: 'Les routines complètes, à prix réduit.' },
   { id: 'elixirs', label: 'Élixirs', title: 'Les élixirs', intro: 'L’huile de pousse parfumée, pour cheveux et barbe.' },
   { id: 'accessoires', label: 'Accessoires', title: 'Les accessoires', intro: 'Les outils qui préparent la peau, taillent et disciplinent.' },
-  { id: 'coffrets', label: 'Coffrets et kits', title: 'Coffrets et kits', intro: 'Les routines complètes, à prix réduit.' },
 ];
 
 export type Product = {
@@ -43,10 +43,49 @@ export type Product = {
 
 export const products: Product[] = [
   {
+    slug: 'kit-pousse-complet',
+    name: 'Kit Pousse Complet',
+    kicker: 'Élixir + derma roller',
+    category: 'coffrets',
+    short: 'L’Élixir de Pousse et le Derma Roller réunis : la routine pousse complète pour la barbe et le cuir chevelu.',
+    image: '/produits/kit-pousse-complet.jpg',
+    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg', '/produits/ambiance-miroir.jpg'],
+    art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
+    seoTitle: 'Kit pousse barbe : élixir de pousse + derma roller',
+    seoDescription:
+      'Kit Pousse Complet Dubai Elixir : huile de pousse parfumée et derma roller 0,5 mm pour la barbe et le cuir chevelu. La routine pousse complète à prix réduit.',
+    intro:
+      'La routine que l’on recommande aux barbes clairsemées. Le Derma Roller prépare la peau une à deux fois par semaine, l’Élixir de Pousse la nourrit les autres soirs. Deux outils, un seul objectif : une barbe visuellement plus pleine.',
+    benefits: [
+      { title: 'La routine complète', text: 'Le roller prépare la peau, l’élixir la nourrit : les deux gestes se renforcent.' },
+      { title: 'Prix kit', text: 'Moins cher que l’élixir et le roller achetés séparément.' },
+      { title: 'Barbe et cuir chevelu', text: 'Le même kit sert pour les zones clairsemées de la barbe et le dessus du crâne.' },
+      { title: 'Mode d’emploi inclus', text: 'Le calendrier semaine par semaine est détaillé dans le rituel.' },
+    ],
+    usage: [
+      { title: '1 à 2 soirs par semaine', text: 'Passez le Derma Roller sur peau propre et sèche, sans appuyer.' },
+      { title: 'Les autres soirs', text: 'Massez 3 à 5 gouttes d’Élixir de Pousse pendant deux minutes.' },
+      { title: 'Laissez la peau se reposer', text: 'Pas d’élixir juste après le roller : attendez le lendemain.' },
+    ],
+    scent: { top: 'Bergamote, safran', heart: 'Rose, oud', base: 'Ambre, musc' },
+    ingredients: 'Voir la composition de l’Élixir de Pousse sur sa fiche.',
+    specs: ['1 Élixir de Pousse 30 ml', '1 Derma Roller 0,5 mm avec étui'],
+    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 24.99, compareAt: 30.99 }],
+    faq: [
+      {
+        q: 'Peut-on appliquer l’élixir juste après le derma roller ?',
+        a: 'Nous conseillons d’attendre le lendemain. Après le roller, la peau est sensibilisée : laissez-la s’apaiser avant d’appliquer une huile parfumée.',
+      },
+      {
+        q: 'En combien de temps voit-on la différence ?',
+        a: 'Comptez 6 à 8 semaines de routine régulière. Prenez une photo le premier jour pour comparer.',
+      },
+    ],
+  },
+  {
     slug: 'elixir-de-pousse',
     name: 'Élixir de Pousse',
     kicker: 'Cheveux & barbe',
-    badge: 'Best-seller',
     short: 'L’huile concentrée qui accompagne la pousse et densifie l’apparence des cheveux et de la barbe.',
     category: 'elixirs',
     image: '/produits/ambiance-salon.jpg',
@@ -93,7 +132,6 @@ export const products: Product[] = [
     slug: 'duo-rituel',
     name: 'Le Duo Rituel',
     kicker: '2 élixirs + derma roller',
-    badge: 'Livraison offerte',
     short: 'Deux Élixirs de Pousse et un Derma Roller : la routine pousse complète pour plusieurs mois, livraison offerte.',
     category: 'coffrets',
     image: '/produits/duo-rituel.jpg',
@@ -131,51 +169,9 @@ export const products: Product[] = [
     ],
   },
   {
-    slug: 'kit-pousse-complet',
-    name: 'Kit Pousse Complet',
-    kicker: 'Élixir + derma roller',
-    badge: 'Le plus efficace',
-    category: 'coffrets',
-    short: 'L’Élixir de Pousse et le Derma Roller réunis : la routine pousse complète pour la barbe et le cuir chevelu.',
-    image: '/produits/kit-pousse-complet.jpg',
-    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg', '/produits/ambiance-miroir.jpg'],
-    art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
-    seoTitle: 'Kit pousse barbe : élixir de pousse + derma roller',
-    seoDescription:
-      'Kit Pousse Complet Dubai Elixir : huile de pousse parfumée et derma roller 0,5 mm pour la barbe et le cuir chevelu. La routine pousse complète à prix réduit.',
-    intro:
-      'La routine que l’on recommande aux barbes clairsemées. Le Derma Roller prépare la peau une à deux fois par semaine, l’Élixir de Pousse la nourrit les autres soirs. Deux outils, un seul objectif : une barbe visuellement plus pleine.',
-    benefits: [
-      { title: 'La routine complète', text: 'Le roller prépare la peau, l’élixir la nourrit : les deux gestes se renforcent.' },
-      { title: 'Prix kit', text: 'Moins cher que l’élixir et le roller achetés séparément.' },
-      { title: 'Barbe et cuir chevelu', text: 'Le même kit sert pour les zones clairsemées de la barbe et le dessus du crâne.' },
-      { title: 'Mode d’emploi inclus', text: 'Le calendrier semaine par semaine est détaillé dans le rituel.' },
-    ],
-    usage: [
-      { title: '1 à 2 soirs par semaine', text: 'Passez le Derma Roller sur peau propre et sèche, sans appuyer.' },
-      { title: 'Les autres soirs', text: 'Massez 3 à 5 gouttes d’Élixir de Pousse pendant deux minutes.' },
-      { title: 'Laissez la peau se reposer', text: 'Pas d’élixir juste après le roller : attendez le lendemain.' },
-    ],
-    scent: { top: 'Bergamote, safran', heart: 'Rose, oud', base: 'Ambre, musc' },
-    ingredients: 'Voir la composition de l’Élixir de Pousse sur sa fiche.',
-    specs: ['1 Élixir de Pousse 30 ml', '1 Derma Roller 0,5 mm avec étui'],
-    variants: [{ id: 'kit', label: 'Élixir 30 ml + roller', price: 25, compareAt: 30.99 }],
-    faq: [
-      {
-        q: 'Peut-on appliquer l’élixir juste après le derma roller ?',
-        a: 'Nous conseillons d’attendre le lendemain. Après le roller, la peau est sensibilisée : laissez-la s’apaiser avant d’appliquer une huile parfumée.',
-      },
-      {
-        q: 'En combien de temps voit-on la différence ?',
-        a: 'Comptez 6 à 8 semaines de routine régulière. Prenez une photo le premier jour pour comparer.',
-      },
-    ],
-  },
-  {
     slug: 'derma-roller',
     name: 'Derma Roller',
     kicker: 'Barbe & cuir chevelu',
-    badge: 'Nouveau',
     category: 'accessoires',
     short: 'Le rouleau à micro-aiguilles 0,5 mm qui prépare la peau de la barbe et du cuir chevelu.',
     image: '/produits/derma-roller.jpg',
