@@ -49,7 +49,9 @@ import { site, euro } from '../config';
             <div class="relay__chosen" data-relay-chosen hidden>
               <Icon name="check" width="22" height="22" />
               <p><strong data-relay-name></strong><br /><span data-relay-address></span></p>
+              <button type="button" class="relay__edit" data-relay-edit>Modifier</button>
             </div>
+            <p class="checkout-error relay__error" data-relay-error role="alert" hidden>Choisissez un Point Relais ou un Locker pour continuer.</p>
             <p class="muted" data-relay-hint>Saisissez votre code postal, puis sélectionnez un point sur la liste ou la carte.</p>
             <div class="relay__widget">
               <div id="mr-widget"><p class="relay__loading" data-relay-loading>Chargement de la carte Mondial Relay…</p></div>
@@ -61,8 +63,9 @@ import { site, euro } from '../config';
           <ul data-cart-lines></ul>
         </div>
 
-        <aside class="summary">
+        <aside class="summary" data-summary>
           <h2 class="h3">Récapitulatif</h2>
+          <p class="summary__delivery" data-summary-delivery hidden><Icon name="check" width="18" height="18" /><span data-summary-delivery-text></span></p>
           <div class="totals"><span>Sous-total</span><span data-cart-subtotal></span></div>
           <div class="totals"><span>Livraison</span><span data-cart-shipping></span></div>
           <hr class="rule" />
@@ -72,6 +75,12 @@ import { site, euro } from '../config';
           <PaymentLogos center />
           <p class="fineprint">Taxes incluses. Vos données bancaires ne passent jamais par notre site.</p>
         </aside>
+
+        <!-- Mobile : barre de paiement toujours sous le pouce, tant que le bouton du récapitulatif n'est pas à l'écran -->
+        <div class="paybar" data-paybar hidden>
+          <div class="paybar__total"><small>Total</small><strong data-cart-total></strong></div>
+          <button class="btn" type="button" data-paybar-btn></button>
+        </div>
       </div>
     </div>
   </section>
@@ -87,7 +96,26 @@ import { site, euro } from '../config';
   const zone = $('[data-relay-zone]')!;
   const chosen = $('[data-relay-chosen]')!;
   const hint = $('[data-relay-hint]')!;
-  const errorBox = $('[data-checkout-error]')!;
+  const errorBox = $('[data-checkout-error]:not([data-relay-error])')!;
+  const relayError = $('[data-relay-error]')!;
+  const summary = $('[data-summary]')!;
+  const payBtn = $('[data-pay]')!;
+  const paybar = $('[data-paybar]')!;
+  const paybarBtn = $('[data-paybar-btn]')!;
+  const widgetBox = $('.relay__widget')!;
+
+  /* ---------- Défilement automatique : on amène le client à l'étape suivante ---------- */
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onScreen = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= window.innerHeight;
+  };
+  /** Fait défiler jusqu'à `el`, sauf si `visible` (par défaut `el`) est déjà entièrement à l'écran. */
+  function goTo(el: HTMLElement, visible: HTMLElement = el) {
+    if (onScreen(visible)) return;
+    el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
   let mode: DeliveryMode = 'relay';
   let relay: Extract<Delivery, { mode: 'relay' }> | null = null;
 
@@ -128,6 +156,7 @@ import { site, euro } from '../config';
   }
 
   function selectShop(d: Shop) {
+    const previous = relay?.id;
     if (!d?.ID) {
       relay = null;
     } else {
@@ -143,19 +172,46 @@ import { site, euro } from '../config';
       $('[data-relay-name]')!.textContent = relay.name;
       $('[data-relay-address]')!.textContent = `${relay.address}, ${relay.postcode} ${relay.city}`;
       errorBox.hidden = true;
+      relayError.hidden = true;
     }
+    const isNew = !!relay && relay.id !== previous;
     chosen.hidden = !relay;
     hint.hidden = !!relay;
+    refreshStep();
+    // Point choisi : on descend tout seul jusqu'au récapitulatif et au bouton « Payer ».
+    if (isNew) goTo(summary, payBtn);
   }
+  $('[data-relay-edit]')!.addEventListener('click', () => goTo(widgetBox));
 
   /* ---------- Choix du mode ---------- */
   function applyMode() {
     mode = (document.querySelector<HTMLInputElement>('input[name="livraison"]:checked')?.value as DeliveryMode) ?? 'relay';
     zone.hidden = mode !== 'relay';
+    relayError.hidden = true;
     setDeliveryMode(mode);
     if (mode === 'relay' && subtotal() > 0) startWidget();
+    refreshStep();
   }
-  document.querySelectorAll('input[name="livraison"]').forEach((r) => r.addEventListener('change', applyMode));
+  document.querySelectorAll('input[name="livraison"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      applyMode();
+      // Le client vient de choisir : on l'amène à l'étape suivante.
+      if (mode === 'home') goTo(summary, payBtn);
+      else if (!relay) goTo(zone, widgetBox);
+      else goTo(summary, payBtn);
+    }),
+  );
+
+  /* ---------- Où en est le client : rappel de la livraison + libellé de la barre mobile ---------- */
+  const needsRelay = () => mode === 'relay' && !relay;
+  function refreshStep() {
+    const line = $('[data-summary-delivery]')!;
+    const text = $('[data-summary-delivery-text]')!;
+    if (mode === 'home') text.textContent = 'Livraison à domicile : adresse demandée à l’étape suivante';
+    else if (relay) text.textContent = `Retrait : ${relay.name}, ${relay.postcode} ${relay.city}`;
+    line.hidden = needsRelay();
+    if (!paybarBtn.classList.contains('is-busy')) paybarBtn.textContent = needsRelay() ? 'Choisir mon Point Relais' : 'Payer par carte';
+  }
 
   // Au-delà du seuil, les deux modes sont offerts.
   function refreshPrices() {
@@ -171,15 +227,24 @@ import { site, euro } from '../config';
   refreshPrices();
 
   /* ---------- Paiement ---------- */
-  $('[data-pay]')!.addEventListener('click', (e) => {
-    if (mode === 'relay' && !relay) {
-      errorBox.textContent = 'Choisissez un Point Relais ou un Locker avant de payer.';
-      errorBox.hidden = false;
-      zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  async function pay(trigger: HTMLElement, fromBar: boolean) {
+    if (needsRelay()) {
+      // Depuis le bouton « Payer » : on explique ce qui manque, à l'endroit où ça se règle.
+      relayError.hidden = fromBar;
+      goTo(zone, fromBar ? widgetBox : relayError);
       return;
     }
-    checkout(e.currentTarget as HTMLElement, mode === 'relay' ? relay! : { mode: 'home' });
-  });
+    await checkout(trigger, mode === 'relay' ? relay! : { mode: 'home' });
+    // Le paiement n'a pas pu démarrer : on montre le message d'erreur.
+    if (!errorBox.hidden) goTo(errorBox);
+  }
+  payBtn.addEventListener('click', () => pay(payBtn, false));
+  paybarBtn.addEventListener('click', () => pay(paybarBtn, true));
+
+  // La barre mobile s'efface dès que le vrai bouton « Payer » est à l'écran.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => (paybar.hidden = entry.isIntersecting), { threshold: 0.6 }).observe(payBtn);
+  }
 </script>
 
 <style>
@@ -187,6 +252,22 @@ import { site, euro } from '../config';
   @media (min-width: 980px) { .checkout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } }
   .checkout__main { display: grid; gap: 22px; min-width: 0; }
   .summary { display: grid; gap: 14px; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-2); }
+  @media (max-width: 480px) { .summary { padding: 20px 18px; } }
+  .summary__delivery { display: flex; gap: 10px; align-items: start; font-size: 0.92rem; color: var(--muted); line-height: 1.4; }
+  .summary__delivery[hidden] { display: none; }
+  .summary__delivery :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+
+  /* Barre de paiement mobile */
+  .paybar { display: none; }
+  @media (max-width: 979px) {
+    .paybar:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 9, 7, 0.94); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+    .paybar__total { display: grid; line-height: 1.2; }
+    .paybar__total small { color: var(--muted); font-size: 0.8rem; }
+    .paybar__total strong { font-size: 1.15rem; font-weight: 600; white-space: nowrap; }
+    .paybar .btn { flex: 1; max-width: 260px; padding-inline: 16px; }
+    /* La barre ne doit jamais cacher la fin de la page */
+    .checkout { padding-bottom: 84px; }
+  }
   @media (min-width: 980px) { .summary { position: sticky; top: calc(var(--header-h) + 20px); } }
 
   .modes { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; min-width: 0; }
@@ -211,7 +292,12 @@ import { site, euro } from '../config';
 
   .relay { display: grid; gap: 14px; min-width: 0; }
   .relay__chosen { display: flex; gap: 12px; align-items: start; padding: 14px 18px; border-radius: var(--r); border: 1px solid var(--gold); background: rgba(212, 165, 55, 0.08); }
-  .relay__chosen svg { color: var(--gold); flex: none; margin-top: 2px; }
+  .relay__chosen :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .relay__chosen[hidden] { display: none; }
+  .relay__chosen p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .relay__edit { flex: none; align-self: center; padding: 8px 4px; color: var(--gold-light); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; }
+  .relay__error { text-align: left; }
+  @media (max-width: 480px) { .relay__chosen { padding: 12px 14px; } }
   /* Le widget est fourni par Mondial Relay avec son propre habillage clair. */
   .relay__widget { border-radius: var(--r-lg); overflow: hidden; background: #fff; color: #1d1d1b; border: 1px solid var(--line); min-height: 120px; max-width: 100%; }
   .relay__widget :global(.MR-Widget) { max-width: 100%; }
