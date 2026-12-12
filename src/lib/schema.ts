@@ -1,5 +1,5 @@
 import { site } from '../config';
-import { productImage, type Product } from '../data/products';
+import { productImageJpg, type Product } from '../data/products';
 
 const abs = (p: string) => new URL(p, site.url).href;
 
@@ -20,7 +20,7 @@ export const productSchema = (p: Product) => {
     '@id': `${url}#produit`,
     name: `${p.name} Dubai Elixir`,
     description: p.seoDescription,
-    image: [abs(productImage(p))],
+    image: [abs(productImageJpg(p))],
     url,
     category: p.category === 'accessoires' ? 'Accessoires barbe et cheveux' : 'Soins cheveux et barbe',
     brand: { '@type': 'Brand', name: site.name },

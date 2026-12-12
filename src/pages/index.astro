@@ -13,7 +13,6 @@ import { products, generalFaq, productImage, fromPrice } from '../data/products'
 import { faqSchema } from '../lib/schema';
 
 const hero = products[0];
-const heroExtras = ['elixir-de-pousse', 'duo-rituel'].map((s) => products.find((p) => p.slug === s)!);
 const posts = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const faq = generalFaq.slice(0, 5);
 const words = ['Pousse', 'Soin', 'Parfum', 'Cheveux', 'Barbe', 'Derma roller', 'Oud & ambre'];
@@ -33,8 +32,8 @@ const pillars = [
 
   <!-- HERO -->
   <section class="hero">
-    <Image class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
-    <Image class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="eager" />
+    <Image format="avif" class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
+    <Image format="avif" class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="eager" />
     <div class="wrap hero__in">
       <div class="hero__copy">
         <p class="kicker">Cheveux · Barbe · Parfum</p>
@@ -68,15 +67,8 @@ const pillars = [
 
       <div class="hero__visual">
         <a class="hero__card" href={`/produits/${hero.slug}/`} aria-label={`Voir ${hero.name}`}>
-          <Image src={heroPhoto} alt="Un homme passe le derma roller sur sa barbe, le flacon d’élixir Dubai Elixir posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
-          <span class="hero__tag"><strong>{hero.name}</strong><span>{hero.variants.length > 1 ? `À partir de ${euro(fromPrice(hero))}` : euro(fromPrice(hero))}</span></span>
+          <Image format="avif" src={heroPhoto} alt="Un homme passe le derma roller sur sa barbe, le flacon d’élixir Dubai Elixir posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
         </a>
-        {heroExtras.map((p, i) => (
-          <a class={`mini mini--${i}`} href={`/produits/${p.slug}/`}>
-            <img src={productImage(p)} alt="" width="160" height="200" loading="eager" />
-            <span><strong>{p.name}</strong><small>{euro(fromPrice(p))}</small></span>
-          </a>
-        ))}
       </div>
     </div>
   </section>
@@ -153,7 +145,7 @@ const pillars = [
   <section class="section">
     <div class="wrap ritual">
       <div class="ritual__media" data-reveal>
-        <Image src={ritualPhoto} alt="Application de l’élixir Dubai Elixir sur la barbe à la pipette" widths={[480, 760, 1000]} sizes="(min-width: 900px) 520px, 92vw" quality={72} loading="lazy" />
+        <Image format="avif" src={ritualPhoto} alt="Application de l’élixir Dubai Elixir sur la barbe à la pipette" widths={[480, 760, 1000]} sizes="(min-width: 900px) 520px, 92vw" quality={72} loading="lazy" />
       </div>
       <div>
         <div class="section-head" data-reveal>
@@ -243,7 +235,7 @@ const pillars = [
   <section class="section section--tight">
     <div class="wrap">
       <div class="social-cta" data-reveal>
-        <Image class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="lazy" />
+        <Image format="avif" class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="lazy" />
         <div class="social-cta__in">
           <p class="kicker">Suivez la maison</p>
           <h2>Les coulisses, les avant-après, <em class="gold">les nouveautés</em></h2>

@@ -1,12 +1,16 @@
 // Fabrique les visuels produits à partir des vraies photos.  Usage : npm run photos
-// Entrée : src/assets/photos/*.png   Sortie : public/produits/*.jpg
+// Entrée : src/assets/photos/*.png   Sortie : public/produits/*.avif (site) + *.jpg (Stripe, Google, partage)
 import sharp from 'sharp';
 import { backdropSvg } from '../src/lib/bottle.ts';
 
 const W = 1000, H = 1250;
 const src = (n: string) => new URL(`../src/assets/photos/${n}.png`, import.meta.url).pathname;
 const out = (n: string) => new URL(`../public/produits/${n}.jpg`, import.meta.url).pathname;
-const save = (img: sharp.Sharp, name: string) => img.jpeg({ quality: 84, mozjpeg: true }).toFile(out(name)).then((i) => console.log(name, `${Math.round(i.size / 1024)} Ko`));
+const save = async (img: sharp.Sharp, name: string) => {
+  const jpg = await img.clone().jpeg({ quality: 84, mozjpeg: true }).toFile(out(name));
+  const avif = await img.clone().avif({ quality: 58, effort: 6 }).toFile(out(name).replace(/\.jpg$/, '.avif'));
+  console.log(name, `avif ${Math.round(avif.size / 1024)} Ko`, `(jpg ${Math.round(jpg.size / 1024)} Ko)`);
+};
 
 const backdrop = (slug: string) => sharp(Buffer.from(backdropSvg(slug, '#d4a537')), { density: 144 }).resize(W, H);
 const flacon = async (height: number) => sharp(await sharp(src('flacon')).trim().toBuffer()).resize({ height }).toBuffer();

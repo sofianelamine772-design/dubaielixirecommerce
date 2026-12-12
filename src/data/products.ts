@@ -4,7 +4,7 @@
  * À VÉRIFIER avant mise en ligne : prix, contenances, ingrédients et notes parfumées
  * sont des valeurs de départ, à remplacer par les vraies.
  *
- * Photos : les fichiers de /public/produits/ sont fabriqués par « npm run photos » à partir
+ * Photos : les fichiers de /public/produits/ (AVIF + copie JPG) sont fabriqués par « npm run photos » à partir
  * de src/assets/photos/. Sans `image`, un visuel est dessiné (accessoires).
  */
 export type Variant = { id: string; label: string; price: number; compareAt?: number };
@@ -48,8 +48,8 @@ export const products: Product[] = [
     kicker: 'Élixir + derma roller',
     category: 'coffrets',
     short: 'L’Élixir de Pousse et le Derma Roller réunis : la routine pousse complète pour la barbe et le cuir chevelu.',
-    image: '/produits/kit-pousse-complet.jpg',
-    gallery: ['/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg', '/produits/ambiance-miroir.jpg'],
+    image: '/produits/kit-pousse-complet.avif',
+    gallery: ['/produits/kit-pousse-complet.avif', '/produits/kit-usage.avif', '/produits/ambiance-miroir.avif'],
     art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Kit pousse barbe : élixir de pousse + derma roller',
     seoDescription:
@@ -88,8 +88,8 @@ export const products: Product[] = [
     kicker: 'Cheveux & barbe',
     short: 'L’huile concentrée qui accompagne la pousse et densifie l’apparence des cheveux et de la barbe.',
     category: 'elixirs',
-    image: '/produits/ambiance-salon.jpg',
-    gallery: ['/produits/ambiance-salon.jpg', '/produits/ambiance-miroir.jpg', '/produits/kit-usage.jpg'],
+    image: '/produits/ambiance-salon.avif',
+    gallery: ['/produits/ambiance-salon.avif', '/produits/ambiance-miroir.avif', '/produits/kit-usage.avif'],
     art: { kind: 'bottle', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Élixir de Pousse cheveux et barbe | Huile de pousse parfumée',
     seoDescription:
@@ -134,8 +134,8 @@ export const products: Product[] = [
     kicker: '2 élixirs + derma roller',
     short: 'Deux Élixirs de Pousse et un Derma Roller : la routine pousse complète pour plusieurs mois, livraison offerte.',
     category: 'coffrets',
-    image: '/produits/duo-rituel.jpg',
-    gallery: ['/produits/duo-rituel.jpg', '/produits/kit-pousse-complet.jpg', '/produits/kit-usage.jpg'],
+    image: '/produits/duo-rituel.avif',
+    gallery: ['/produits/duo-rituel.avif', '/produits/kit-pousse-complet.avif', '/produits/kit-usage.avif'],
     art: { kind: 'kit', liquid: '#c98a1e', glow: '#d4a537' },
     seoTitle: 'Coffret Duo Rituel : 2 élixirs de pousse + derma roller',
     seoDescription:
@@ -174,8 +174,8 @@ export const products: Product[] = [
     kicker: 'Barbe & cuir chevelu',
     category: 'accessoires',
     short: 'Le rouleau à micro-aiguilles 0,5 mm qui prépare la peau de la barbe et du cuir chevelu.',
-    image: '/produits/derma-roller.jpg',
-    gallery: ['/produits/derma-roller.jpg', '/produits/kit-usage.jpg'],
+    image: '/produits/derma-roller.avif',
+    gallery: ['/produits/derma-roller.avif', '/produits/kit-usage.avif'],
     art: { kind: 'roller', glow: '#d4a537' },
     seoTitle: 'Derma roller barbe et cheveux 0,5 mm',
     seoDescription:
@@ -219,6 +219,8 @@ export const products: Product[] = [
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug)!;
 export const productImage = (p: Product) => p.image ?? `/visuels/${p.slug}.svg`;
+/** Version JPG de la photo, pour ce qui ne lit pas l'AVIF partout (Stripe, Google, aperçus de partage). */
+export const productImageJpg = (p: Product) => productImage(p).replace(/\.avif$/, '.jpg');
 export const byCategory = (c: Category) => products.filter((p) => p.category === c);
 export const fromPrice = (p: Product) => Math.min(...p.variants.map((v) => v.price));
 

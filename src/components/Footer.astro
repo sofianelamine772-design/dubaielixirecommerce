@@ -8,10 +8,10 @@ import { site } from '../config';
 import { products } from '../data/products';
 ---
 <footer class="footer">
-  <Image class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="lazy" />
+  <Image format="avif" class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="lazy" />
   <div class="wrap footer__grid">
     <div class="footer__brand">
-      <Image src={logo} alt="Logo Dubai Elixir" width={220} height={220} loading="lazy" />
+      <Image format="avif" src={logo} alt="Logo Dubai Elixir" width={220} height={220} loading="lazy" />
       <p class="muted" style="max-width:34ch">{site.tagline}. Pensés à Dubaï, portés partout.</p>
       <div class="socials">
         <a href={site.socials.snapchat.url} rel="noopener" target="_blank" aria-label="Dubai Elixir sur Snapchat"><Icon name="snapchat" /></a>

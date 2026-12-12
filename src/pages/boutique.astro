@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { site, euro } from '../config';
-import { products, categories, byCategory, productImage } from '../data/products';
+import { products, categories, byCategory, productImageJpg } from '../data/products';
 
 const crumbs = [{ name: 'Boutique', href: '/boutique/' }];
 const list = {
@@ -15,7 +15,7 @@ const list = {
     position: i + 1,
     url: `${site.url}/produits/${p.slug}/`,
     name: p.name,
-    image: `${site.url}${productImage(p)}`,
+    image: `${site.url}${productImageJpg(p)}`,
   })),
 };
 const reassurance = [

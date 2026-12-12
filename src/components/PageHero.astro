@@ -5,7 +5,7 @@ interface Props { kicker?: string; title: string; lead?: string; crumbs?: { name
 const { kicker, title, lead, crumbs = [] } = Astro.props;
 ---
 <section class="page-hero">
-  <Image class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
+  <Image format="avif" class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
   <div class="wrap">
     {crumbs.length > 0 && (
       <nav aria-label="Fil d’Ariane">

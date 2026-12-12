@@ -1,5 +1,5 @@
 import { site } from '../config';
-import { products } from '../data/products';
+import { products, productImageJpg } from '../data/products';
 
 export type ResolvedLine = { name: string; label: string; unitCents: number; qty: number; image?: string };
 
@@ -51,7 +51,7 @@ export function resolveCart(input: unknown, mode: Delivery['mode'] = 'home'): { 
       unitCents: Math.round(variant.price * 100),
       qty: qty as number,
       // Stripe n'affiche que de vraies photos (pas les visuels dessinés).
-      image: product.image ? new URL(product.image, site.url).href : undefined,
+      image: product.image ? new URL(productImageJpg(product), site.url).href : undefined,
     };
   });
 
