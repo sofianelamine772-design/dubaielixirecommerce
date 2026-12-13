@@ -25,8 +25,6 @@ export const site = {
     freeFrom: 40,
     /** Point Relais ou Locker Mondial Relay */
     relayRate: 4.59,
-    /** Livraison à domicile */
-    flatRate: 4.59,
     delay: '2 à 4 jours ouvrés',
     zone: 'France métropolitaine',
   },

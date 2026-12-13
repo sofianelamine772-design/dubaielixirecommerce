@@ -39,7 +39,7 @@ export const productSchema = (p: Product) => {
         '@type': 'OfferShippingDetails',
         shippingRate: {
           '@type': 'MonetaryAmount',
-          value: (v.price >= site.shipping.freeFrom ? 0 : site.shipping.flatRate).toFixed(2),
+          value: (v.price >= site.shipping.freeFrom ? 0 : site.shipping.relayRate).toFixed(2),
           currency: 'EUR',
         },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'FR' },

@@ -30,23 +30,10 @@ const esc = (s: unknown) =>
 export const getItems = () => items;
 export const count = () => items.reduce((n, i) => n + i.qty, 0);
 export const subtotal = () => items.reduce((n, i) => n + i.price * i.qty, 0);
-export type DeliveryMode = 'relay' | 'home';
-export type Delivery =
-  | { mode: 'home' }
-  | { mode: 'relay'; id: string; name: string; address: string; postcode: string; city: string; country: string };
+/** Point Relais ou Locker Mondial Relay choisi par le client (seul mode de livraison). */
+export type Delivery = { id: string; name: string; address: string; postcode: string; city: string; country: string };
 
-// Sans choix du client, on affiche le tarif le moins cher (Point Relais).
-let deliveryMode: DeliveryMode = 'relay';
-export function setDeliveryMode(mode: DeliveryMode) {
-  deliveryMode = mode;
-  render();
-}
-export const shippingCost = () =>
-  items.length === 0 || subtotal() >= site.shipping.freeFrom
-    ? 0
-    : deliveryMode === 'relay'
-      ? site.shipping.relayRate
-      : site.shipping.flatRate;
+export const shippingCost = () => (items.length === 0 || subtotal() >= site.shipping.freeFrom ? 0 : site.shipping.relayRate);
 
 function save() {
   try {
@@ -176,7 +163,7 @@ function setBusy(el: HTMLElement | undefined, on: boolean) {
 
 let paying = false;
 /** Envoie le panier au serveur, qui crée la page de paiement Stripe, puis y redirige. */
-export async function checkout(trigger?: HTMLElement, delivery: Delivery = { mode: 'home' }) {
+export async function checkout(trigger: HTMLElement | undefined, delivery: Delivery) {
   if (paying || !items.length) return;
   paying = true;
   const errors = document.querySelectorAll<HTMLElement>('[data-checkout-error]');

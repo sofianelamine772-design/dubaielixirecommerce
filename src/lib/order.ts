@@ -11,18 +11,14 @@ const MAX_QTY = 20;
  * Le navigateur n'envoie que des références et des quantités : les prix viennent d'ici,
  * jamais du visiteur.
  */
-export type Delivery =
-  | { mode: 'home' }
-  | { mode: 'relay'; id: string; name: string; address: string; postcode: string; city: string; country: string };
+export type Delivery = { id: string; name: string; address: string; postcode: string; city: string; country: string };
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
-/** Valide le mode de livraison envoyé par le navigateur. */
+/** Valide le Point Relais envoyé par le navigateur. La livraison se fait uniquement en Point Relais ou Locker. */
 export function resolveDelivery(raw: unknown): Delivery {
   const d = (raw ?? {}) as Record<string, unknown>;
-  if (d.mode !== 'relay') return { mode: 'home' };
   const relay = {
-    mode: 'relay' as const,
     id: clean(d.id, 12),
     name: clean(d.name, 80),
     address: clean(d.address, 160),
@@ -36,7 +32,7 @@ export function resolveDelivery(raw: unknown): Delivery {
   return relay;
 }
 
-export function resolveCart(input: unknown, mode: Delivery['mode'] = 'home'): { lines: ResolvedLine[]; subtotalCents: number; shippingCents: number } {
+export function resolveCart(input: unknown): { lines: ResolvedLine[]; subtotalCents: number; shippingCents: number } {
   if (!Array.isArray(input) || input.length === 0 || input.length > MAX_LINES) throw new Error('Panier vide ou invalide.');
 
   const lines = input.map((raw): ResolvedLine => {
@@ -56,8 +52,7 @@ export function resolveCart(input: unknown, mode: Delivery['mode'] = 'home'): { 
   });
 
   const subtotalCents = lines.reduce((n, l) => n + l.unitCents * l.qty, 0);
-  const rate = mode === 'relay' ? site.shipping.relayRate : site.shipping.flatRate;
-  const shippingCents = subtotalCents >= Math.round(site.shipping.freeFrom * 100) ? 0 : Math.round(rate * 100);
+  const shippingCents = subtotalCents >= Math.round(site.shipping.freeFrom * 100) ? 0 : Math.round(site.shipping.relayRate * 100);
   return { lines, subtotalCents, shippingCents };
 }
 
@@ -92,7 +87,8 @@ export function orderMessage(
   const a = ship?.address ?? c?.address;
   const shipCost = session.shipping_cost?.amount_total ?? 0;
   const m = session.metadata ?? {};
-  const relay = m.livraison === 'relay';
+  // Les commandes sont toutes en Point Relais ; on garde l'adresse en secours si le point manque.
+  const relay = !!m.relais_id;
   const pi = typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent as { id?: string } | null)?.id;
   const dash = pi ? `https://dashboard.stripe.com/${session.livemode ? '' : 'test/'}payments/${pi}` : null;
 
@@ -101,7 +97,7 @@ export function orderMessage(
     `<b>Total : ${money(session.amount_total, cur)}</b>`,
     '',
     ...items.map((i) => `• ${i.quantity ?? 1} × ${esc(i.description)} : ${money(i.amount_total, cur)}`),
-    `Livraison ${relay ? 'Mondial Relay' : 'à domicile'} : ${shipCost === 0 ? 'offerte' : money(shipCost, cur)}`,
+    `Livraison Mondial Relay : ${shipCost === 0 ? 'offerte' : money(shipCost, cur)}`,
     '',
     `👤 ${esc(ship?.name ?? c?.name ?? 'Nom non renseigné')}`,
     c?.email ? `📧 ${esc(c.email)}` : '',
