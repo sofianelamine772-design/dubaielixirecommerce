@@ -2,14 +2,14 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import ElixirShowcase from '../components/ElixirShowcase.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import dust from '../assets/dust.png';
-import heroPhoto from '../assets/photos/kit-usage.png';
 import ritualPhoto from '../assets/photos/soin.png';
-import { site, euro } from '../config';
-import { products, generalFaq, productImage, fromPrice } from '../data/products';
+import { site } from '../config';
+import { products, generalFaq } from '../data/products';
 import { faqSchema } from '../lib/schema';
 
 const hero = products[0];
@@ -30,48 +30,8 @@ const pillars = [
   schema={[faqSchema(faq)]}
 >
 
-  <!-- HERO -->
-  <section class="hero">
-    <Image format="avif" class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
-    <Image format="avif" class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="eager" />
-    <div class="wrap hero__in">
-      <div class="hero__copy">
-        <p class="kicker">Cheveux · Barbe · Parfum</p>
-        <h1>L’élixir de <span class="gold">pousse</span> et de soin <span class="gold">parfumé</span></h1>
-        <p class="lead">
-          Une huile précieuse pour cheveux et barbe : elle accompagne la pousse, nourrit la fibre
-          et laisse derrière vous un parfum oriental qui tient jusqu’au soir.
-        </p>
-        <div class="hero__cta">
-          <button
-            class="btn"
-            type="button"
-            data-add
-            data-slug={hero.slug}
-            data-name={hero.name}
-            data-variant-id={hero.variants[0].id}
-            data-variant-label={hero.variants[0].label}
-            data-price={hero.variants[0].price}
-            data-image={productImage(hero)}
-          >
-            <Icon name="bag" width="20" height="20" /> Ajouter au panier · {euro(fromPrice(hero))}
-          </button>
-          <a class="btn btn--ghost" href="#boutique">Voir tous les produits</a>
-        </div>
-        <ul class="hero__trust">
-          <li><Icon name="truck" /> Offerte dès {site.shipping.freeFrom} €</li>
-          <li><Icon name="clock" /> Expédié sous 24 h</li>
-          <li><Icon name="shield" /> Paiement sécurisé</li>
-        </ul>
-      </div>
-
-      <div class="hero__visual">
-        <a class="hero__card" href={`/produits/${hero.slug}/`} aria-label={`Voir ${hero.name}`}>
-          <Image format="avif" src={heroPhoto} alt="Un homme passe le derma roller sur sa barbe, le flacon d’élixir Dubai Elixir posé devant lui" widths={[480, 760, 1000]} sizes="(min-width: 960px) 460px, 90vw" quality={72} loading="eager" fetchpriority="high" />
-        </a>
-      </div>
-    </div>
-  </section>
+  <!-- HERO : texte d'accroche + flacon 3D qui s'ouvre -->
+  <ElixirShowcase />
 
   <!-- BANDEAU -->
   <div class="marquee" aria-hidden="true">
@@ -250,37 +210,8 @@ const pillars = [
 </Base>
 
 <style>
-  .hero { position: relative; overflow: hidden; padding-block: clamp(36px, 5vw, 76px) clamp(56px, 7vw, 100px); }
-  .hero__in { position: relative; display: grid; gap: clamp(40px, 5vw, 72px); align-items: center; }
-  @media (min-width: 960px) { .hero__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
-  .hero__copy { display: grid; gap: clamp(16px, 2vw, 24px); justify-items: start; min-width: 0; }
-  .hero h1 { font-size: clamp(2.7rem, 6.3vw, 5.9rem); line-height: 0.98; }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-  .hero__trust { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 8px; font-size: 0.92rem; color: var(--muted); }
-  .hero__trust li { display: inline-flex; align-items: center; gap: 8px; }
-  .hero__trust svg { width: 19px; height: 19px; color: var(--gold); }
-
-  .hero__visual { position: relative; width: 100%; max-width: 500px; justify-self: center; padding: 0 22px 34px; }
-  .hero__card { position: relative; display: block; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 50px 120px -40px rgba(212, 165, 55, 0.5); }
-  .hero__card :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 28% center; transition: transform 1.2s var(--ease); }
-  .hero__card:hover :global(img) { transform: scale(1.04); }
-  .hero__tag { position: absolute; left: 16px; top: 16px; display: grid; gap: 2px; padding: 10px 14px; border-radius: var(--r); background: rgba(10, 9, 7, 0.78); backdrop-filter: blur(10px); border: 1px solid var(--line); line-height: 1.3; }
-  .hero__tag strong { font-weight: 600; }
-  .hero__tag span { font-size: 0.86rem; color: var(--gold-light); }
-  .mini { position: absolute; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: var(--r-lg); background: rgba(14, 13, 10, 0.92); backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: 0 24px 50px -22px #000; transition: transform 0.3s var(--ease), border-color 0.2s; }
-  .mini:hover { transform: translateY(-4px); border-color: var(--gold); }
-  .mini img { width: 54px; height: 68px; object-fit: cover; border-radius: var(--r-sm); }
-  .mini span { display: grid; line-height: 1.3; }
-  .mini strong { font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
-  .mini small { color: var(--gold-light); font-size: 0.86rem; }
-  .mini--0 { right: 0; bottom: 21%; }
-  .mini--1 { right: 12%; bottom: 0; }
-  @media (max-width: 520px) {
-    .hero__cta .btn { width: 100%; }
-    .hero__visual { padding: 0 8px 30px; }
-    .mini img { width: 44px; height: 55px; }
-    .mini strong { font-size: 0.86rem; }
-  }
+  @media (max-width: 520px) { .hero__cta .btn { width: 100%; } }
 
   .duo { display: grid; gap: 18px; }
   @media (min-width: 760px) { .duo { grid-template-columns: 1fr 1fr; } }
