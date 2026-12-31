@@ -27,6 +27,8 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
   boite(1.8, 13, 0xfff0d8, 9, 6.2, 3, -9); // contre-jour droit
   boite(9, 4, 0xfff6ea, 2, 0, 11, 2); // plafond
   boite(14, 1.4, 0xffb054, 0.9, 0, -4, 7); // rebond doré venu du bas
+  boite(2.4, 5, 0xd9a03c, 1.3, 7.5, 2.4, 2.5); // la bague dorée du bouchon, posé à droite : elle se reflète dans le verre
+  boite(2, 4, 0xc8922f, 0.7, -5, 1.2, 8.5); // un rappel doré plus sourd, à gauche
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const texture = pmrem.fromScene(scene, 0.012).texture;

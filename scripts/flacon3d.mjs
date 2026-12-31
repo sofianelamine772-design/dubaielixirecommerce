@@ -45,7 +45,9 @@ for (let y = 684; y <= 1342; y++) {
 }
 
 // Prolongement des couleurs hors de la silhouette, ligne par ligne.
-const OPAQUE = 252;
+// Le détourage de la photo n'est pas parfaitement opaque à l'intérieur (alpha de 245 à 253) : le bord de la silhouette
+// est le premier pixel franchement opaque, pas le premier pixel à 255.
+const OPAQUE = 200;
 let premiere = -1, derniere = -1;
 for (let y = 0; y < H; y++) {
   let g = -1, d = -1;
@@ -54,7 +56,7 @@ for (let y = 0; y < H; y++) {
   if (g < 0) continue;
   if (premiere < 0) premiere = y;
   derniere = y;
-  g += 1; d -= 1; // un pixel en retrait : le tout dernier est parfois teinté par le détourage
+  g = Math.min(g + 2, d); d = Math.max(d - 2, g); // deux pixels en retrait : ceux du bord sont teintés par le détourage
   for (let x = 0; x < g; x++) for (let c = 0; c < 3; c++) base[at(x, y) + c] = base[at(g, y) + c];
   for (let x = d + 1; x < W; x++) for (let c = 0; c < 3; c++) base[at(x, y) + c] = base[at(d, y) + c];
 }

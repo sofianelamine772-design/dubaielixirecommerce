@@ -89,7 +89,13 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
     charger(o.dorure),
     charger(o.masque),
     document.fonts.load(`600 64px ${police}`, o.texte).catch(() => undefined),
-  ]);
+  ]).catch((erreur) => {
+    // Une image manque : la page va garder la photo. On rend d'abord à la carte graphique ce qu'on lui a pris.
+    scene.environment?.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw erreur;
+  });
 
   const flacon = createFlacon({ photo, dorure, masque, quality: o.quality });
   const fond = createFond({ texte: o.texte, police, quality: o.quality });
@@ -104,14 +110,14 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
   let survol = 0, survolCible = 0;
   let px = 0, py = 0, pxCible = 0, pyCible = 0; // pointeur, de -1 à 1
   let rot = 0, vitesse = 0, saisi = false, calme = 9; // rotation à la main
-  let defil = 0;
+  let defil = 0; // défilement des lettres géantes, en hauteurs de lettres
   let L = 0, H = 0; // taille de la toile, en pixels CSS
   let dpr = 1;
   // Si la carte graphique peine quand le verre est à l'image, on calcule moins de points (deux crans au plus).
   // Ce rabais ne vaut que pour la vue ouverte : refermé, le flacon du hero retrouve toute sa finesse.
   let rabais = 1, applique = 1, adaptable = true;
   let cadence = 1 / 60; // intervalle normal entre deux images, relevé scène légère (30 par seconde sur un téléphone en économie d'énergie)
-  let moyenne = cadence, compte = 0, reference = 0;
+  let moyenne = cadence, compte = 0, reference = 0, releves = 0;
   let sale = true, compteur = 0, besoin = 2;
   let visible = true, raf = 0, mort = false, fige = false;
   const ferme = { x: 0, y: 0, s: 100, ok: false };
@@ -251,7 +257,9 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
     // Fond, lettres géantes, poussière et gouttes.
     const bandeH = Math.min(s * 1.28, H * 0.42);
     const elan = cible === 1 ? 1 - smooth(seg(P, 0.18, 0.8)) : 0;
-    defil += dt * bandeH * (0.13 + 1.5 * elan);
+    // Le défilement se compte en hauteurs de lettres, pas en pixels, et il n'avance que si les lettres sont à l'image :
+    // quand l'objectif recule puis revient, elles grossissent autour du flacon sans se mettre à courir.
+    if (voileLettres > 0) defil += dt * (0.13 + 1.5 * elan);
     fond.set({
       largeur: L, hauteur: H,
       cx: ox, cy: oy - 1.4 * s,
@@ -259,6 +267,7 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
       bandeY: oy - 1.2 * s, bandeH,
       fond: voileFond, halo: voileHalo, lettres: voileLettres,
       defil,
+      ancre: but.x,
       colonne: ouvert.colonne,
     });
     ambiance.update({
@@ -281,9 +290,10 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
     dernier = t;
     temps += dt;
     if (!fige && !o.reduit && ecart < 0.25) {
+      // Vue fermée, la scène est légère : on y relève le rythme normal de l'écran. Pas pendant le trajet du flacon :
+      // la toile couvre déjà l'écran, et un appareil à la peine y passerait pour un appareil au rythme lent.
+      if (P === 0 && cible === 0) { cadence += (ecart - cadence) * 0.08; releves++; }
       if (P <= 0.3) {
-        // Tant que le verre n'est pas à l'image, la scène est légère : on y relève le rythme normal de l'écran.
-        cadence += (ecart - cadence) * 0.08;
         moyenne = cadence;
         compte = 0;
       } else if (adaptable) {
@@ -293,7 +303,9 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
           // Si cela n'a rien changé, ce n'est pas la finesse qui freine : on la rend et on n'y touche plus.
           compte = 0;
           if (reference && moyenne > reference * 0.9) { rabais /= 0.8; adaptable = false; sale = true; }
-          else if (moyenne > Math.max(0.022, cadence * 1.3) && rabais > 0.7) { reference = moyenne; rabais *= 0.8; sale = true; }
+          // Trop lent : sous 25 images par seconde, ou nettement sous le rythme normal de l'écran quand il a pu être relevé
+          // (page ouverte directement sur la vue : il ne l'a pas été).
+          else if ((moyenne > 0.04 || (releves >= 30 && moyenne > Math.max(0.022, cadence * 1.3))) && rabais > 0.7) { reference = moyenne; rabais *= 0.8; sale = true; }
           else reference = 0;
         }
       }
@@ -368,12 +380,17 @@ export async function createShowcaseScene(o: SceneOptions): Promise<ShowcaseScen
   reveiller();
 
   return {
-    ouvrir() { cible = 1; enRoute = true; calme = 9; sale = true; reveiller(); },
+    ouvrir() {
+      cible = 1; enRoute = true; calme = 9; sale = true;
+      // Sans animations, le flacon ne revient pas de lui-même montrer ses inscriptions : il repart de face à chaque ouverture.
+      if (o.reduit) { rot = 0; vitesse = 0; }
+      reveiller();
+    },
     fermer() { cible = 0; enRoute = true; saisi = false; sale = true; reveiller(); },
     survol(on: boolean) { survolCible = on ? 1 : 0; reveiller(); },
     saisir() { saisi = true; vitesse = 0; reveiller(); },
     tourner(dx: number) { if (!saisi) return; rot += dx * 0.009; vitesse = dx * 0.5; reveiller(); },
-    lacher() { saisi = false; calme = 0; reveiller(); },
+    lacher() { saisi = false; calme = 0; if (o.reduit) vitesse = 0; reveiller(); },
     recaler() { sale = true; reveiller(); },
     figer(progression: number, instant?: number) {
       fige = true;

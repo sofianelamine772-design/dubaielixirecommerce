@@ -67,21 +67,33 @@ export const POIRE: Cote[] = [
   [51.5, 31], [47.5, 28], [43.5, 25], [38.5, 22], [32.5, 19], [24, 16], [10.5, 13.4], [0, 13],
 ];
 
-/* Pièces qu'on ne voit que flacon ouvert : elles ne sont pas sur la photo, leurs cotes viennent du vrai flacon ouvert. */
+/* Pièces qu'on ne voit que flacon ouvert : elles ne sont pas sur la photo, leurs proportions viennent de la photo du flacon ouvert. */
 
-// Goulot en verre transparent : paroi extérieure, lèvre arrondie, paroi intérieure.
+// Goulot en verre épais : paroi extérieure, lèvre roulée, paroi intérieure.
 export const GOULOT: Cote[] = [
-  [118, 485], [118, 352], [120, 347], [121, 342], [119.5, 339], [116, 338], [106, 338], [103, 340], [102, 345], [102, 485],
+  [118, 485], [118, 366], [119.5, 360], [121.5, 354], [122.5, 348], [121.5, 343], [118.5, 339.5], [114, 338], [100, 338],
+  [96, 339.5], [93.5, 343], [92.5, 348], [92.5, 485],
 ];
 
-// Intérieur noir du bouchon : plafond, paroi intérieure, dessous de l'arête.
-export const DOUBLURE: Cote[] = [[25, 312], [132, 312], [132, 483], [143, 483]];
+// Intérieur noir du bouchon : plafond, paroi marquée par le pas de vis, dessous de l'arête.
+export const DOUBLURE: Cote[] = [
+  [30, 316], [118, 316], [118, 330], [135, 334], [135, 368], [129, 376], [135, 384], [135, 412], [129, 420], [135, 428], [135, 456],
+  [129, 464], [135, 472], [135, 483], [143, 483],
+];
 
-// Pipette en verre (de la pointe vers le haut) et colonne d'huile à l'intérieur.
+/** Ligne où l'huile s'arrête dans la pipette (là où elle touche le verre). */
+export const NIVEAU_HUILE = 962;
+
+// Pipette en verre, de la pointe vers le haut : une boule, un étranglement, puis le tube.
 export const PIPETTE: Cote[] = [
-  [0, 1321], [7, 1320], [11.5, 1316], [13.5, 1309], [13, 1300], [11.5, 1291], [12.5, 1281], [16.5, 1268], [21.5, 1251], [24, 1236], [24, 306],
+  [0, 1321], [6, 1320.3], [10.5, 1318], [14, 1314], [16.3, 1309], [17, 1304], [16.3, 1299], [14.5, 1294.5], [12.3, 1290.5],
+  [11.2, 1286], [11, 1281], [11.8, 1276], [14, 1269], [17.5, 1260], [21.5, 1250], [25, 1241], [27.5, 1233], [28.7, 1226], [29, 1218],
+  [29, 306],
 ];
+// Colonne d'huile à l'intérieur ; sa surface est creuse (elle remonte le long du verre).
 export const HUILE: Cote[] = [
-  [0, 1317.5], [6, 1316.5], [9.5, 1313], [11, 1307], [10.5, 1299], [9.5, 1291], [10.5, 1282], [14, 1269], [18.5, 1252], [20.5, 1237],
-  [20.5, 968], [19, 961], [14, 957], [0, 955.5],
+  [0, 1318], [5, 1317.3], [9, 1315.3], [12, 1311.5], [13.8, 1307.5], [14.2, 1304], [13.6, 1299.5], [12, 1295.5], [10, 1291.5],
+  [8.8, 1286.5], [8.6, 1281], [9.4, 1276.5], [11.5, 1269.5], [14.8, 1260.5], [18.6, 1250.5], [22, 1241.5], [24.3, 1233.5],
+  [25.3, 1226], [25.5, 1218], [25.5, NIVEAU_HUILE], [24, NIVEAU_HUILE + 4.5], [20.5, NIVEAU_HUILE + 8], [14, NIVEAU_HUILE + 10.5],
+  [0, NIVEAU_HUILE + 11.5],
 ];

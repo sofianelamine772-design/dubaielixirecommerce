@@ -34,12 +34,12 @@ const VERTEX_POUSSIERE = /* glsl */ `
     p.y = mod(p.y + 1.6, 6.4) - 1.6; // les grains qui sortent par le haut reviennent par le bas
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float dist = -mv.z;
-    // Flou de profondeur : loin du plan net, le grain devient un grand disque pâle.
+    // Flou de profondeur : loin du plan net, le grain s'élargit un peu et s'éteint. Il reste une paillette, jamais une tache.
     float flou = clamp(abs(dist - uMise) / 3.2, 0.0, 1.0);
-    float taille = aGraine.z * (1.0 + flou * 3.2);
+    float taille = aGraine.z * (1.0 + flou * 1.2);
     gl_PointSize = max(taille * uProjection / dist, 1.0);
     float scintille = 0.55 + 0.45 * sin(uTemps * (0.6 + aGraine.y) + aGraine.x * 40.0);
-    vForce = uPresence * scintille / (1.0 + flou * flou * 7.0);
+    vForce = uPresence * scintille / (1.0 + flou * flou * 16.0);
     vFlou = flou;
     vTeinte = aGraine.w;
     gl_Position = projectionMatrix * mv;
@@ -54,27 +54,24 @@ const FRAGMENT_POUSSIERE = /* glsl */ `
   varying float vTeinte;
   void main() {
     float r = length(gl_PointCoord - 0.5) * 2.0;
-    // Net : un point à cœur brillant. Flou : un disque presque plat.
-    float disque = 1.0 - smoothstep(mix(0.0, 0.72, vFlou), 1.0, r);
+    // Un point à cœur brillant, un peu plus diffus quand il est loin du plan net.
+    float disque = 1.0 - smoothstep(mix(0.0, 0.4, vFlou), 1.0, r);
     gl_FragColor = vec4(mix(uOr, uOrClair, vTeinte), disque * vForce);
     #include <colorspace_fragment>
   }
 `;
 
-// Places des gouttes en suspension, flacon ouvert : x, y, z, rayon. Composées autour du flacon et de son bouchon.
-const GOUTTES: [number, number, number, number][] = [
-  [-0.92, 2.62, -0.4, 0.085],
-  [-0.84, 0.5, 0.7, 0.06],
-  [0.6, 3.0, -1.0, 0.07],
-  [2.45, 2.78, -0.8, 0.1],
-  [2.72, 1.05, 0.4, 0.075],
-  [1.2, 0.36, 0.9, 0.055],
-  [3.3, 1.9, -1.8, 0.13],
-  [2.05, 3.3, 0.3, 0.04],
-  [-0.75, 1.75, 1.1, 0.035],
-  [0.95, 1.5, 1.4, 0.03],
-  [3.05, 0.2, -0.9, 0.06],
-  [1.78, 0.12, -0.5, 0.045],
+// Gouttelettes en suspension, flacon ouvert : x, y, z, rayon, allongement, inclinaison. Petites, de tailles et de formes
+// inégales, regroupées autour du goulot et de la pipette : ce sont des éclaboussures d'huile, pas des billes.
+const GOUTTES: [number, number, number, number, number, number][] = [
+  [-0.36, 2.74, 0.25, 0.046, 0.28, -0.5],
+  [0.3, 2.6, -0.35, 0.034, 0.1, 0.3],
+  [-0.74, 2.34, -0.2, 0.026, 0.35, 0.9],
+  [0.7, 2.24, 0.45, 0.03, 0.18, -0.2],
+  [0.08, 3.02, 0.1, 0.022, 0.05, 0.6],
+  [1.25, 0.78, 0.3, 0.036, 0.3, -0.8],
+  [-0.58, 1.86, 0.6, 0.02, 0.22, 0.2],
+  [-0.86, 1.2, -0.5, 0.024, 0.12, -0.4],
 ];
 
 export function createAmbiance(o: { quality: 'high' | 'low'; levre: number }): Ambiance {
@@ -96,7 +93,7 @@ export function createAmbiance(o: { quality: 'high' | 'low'; levre: number }): A
     positions[i * 3 + 2] = -5 + alea() * 8.5;
     graines[i * 4] = alea();
     graines[i * 4 + 1] = 0.5 + alea();
-    graines[i * 4 + 2] = 0.012 + alea() * alea() * 0.03;
+    graines[i * 4 + 2] = 0.005 + alea() * alea() * 0.016;
     graines[i * 4 + 3] = alea();
   }
   const geoPoussiere = garde(new THREE.BufferGeometry());
@@ -126,13 +123,14 @@ export function createAmbiance(o: { quality: 'high' | 'low'; levre: number }): A
   root.add(poussiere);
 
   /* ---------- Gouttes d'huile ---------- */
-  const nb = fin ? GOUTTES.length : 9;
+  const nb = fin ? GOUTTES.length : 5;
   const gouttes = new THREE.InstancedMesh(garde(new THREE.SphereGeometry(1, fin ? 40 : 24, fin ? 28 : 16)), garde(createMatiereHuile(1)), nb);
   gouttes.frustumCulled = false;
   gouttes.visible = false;
   root.add(gouttes);
 
   const m = new THREE.Matrix4(), pos = new THREE.Vector3(), ech = new THREE.Vector3(), q = new THREE.Quaternion();
+  const AXE_Z = new THREE.Vector3(0, 0, 1);
   const depart = new THREE.Vector3(0, o.levre + 0.05, 0);
 
   function update(v: { temps: number; presence: number; gouttes: number; etroit: boolean; projection: number; mise: number }) {
@@ -147,7 +145,7 @@ export function createAmbiance(o: { quality: 'high' | 'low'; levre: number }): A
     if (!gouttes.visible) return;
     const serre = v.etroit ? 0.5 : 1;
     for (let i = 0; i < nb; i++) {
-      const [x, y, z, r] = GOUTTES[i];
+      const [x, y, z, r, allonge, penche] = GOUTTES[i];
       // Chaque goutte part du goulot à son tour, puis ralentit jusqu'à sa place.
       const retard = (i / nb) * 0.45;
       const k = Math.min(1, Math.max(0, (v.gouttes - retard) / (1 - 0.45)));
@@ -157,10 +155,11 @@ export function createAmbiance(o: { quality: 'high' | 'low'; levre: number }): A
       // Trajectoire en cloche : la goutte jaillit vers le haut avant de rejoindre sa place.
       pos.lerpVectors(depart, pos, sortie);
       pos.y += Math.sin(Math.PI * sortie) * 0.55 * (1 - sortie * 0.5);
-      // Une goutte en l'air n'est jamais une bille parfaite : elle ondule.
-      const onde = Math.sin(v.temps * 2.1 + i * 2.3) * 0.055;
+      // Une goutte en l'air n'est jamais une bille parfaite : elle s'étire, penche et ondule.
+      const etire = allonge + Math.sin(v.temps * 2.1 + i * 2.3) * 0.06;
       const taille = r * (v.etroit ? 0.8 : 1) * Math.min(1, k * 2.5);
-      ech.set(taille * (1 - onde), taille * (1 + onde), taille * (1 - onde));
+      ech.set(taille * (1 - etire * 0.4), taille * (1 + etire), taille * (1 - etire * 0.4));
+      q.setFromAxisAngle(AXE_Z, penche + Math.sin(v.temps * 0.5 + i * 1.3) * 0.22);
       m.compose(pos, q, ech);
       gouttes.setMatrixAt(i, m);
     }
