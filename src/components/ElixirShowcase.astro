@@ -467,8 +467,9 @@ const decor = { grand: await webp(decorPhoto, 1100, 62), petit: await webp(decor
     });
     fermeture.addEventListener('keydown', unSeulAppui);
     fermeture.addEventListener('click', () => fermer());
-    // Les textes du panneau arrivent en fondu. Juste après l'ouverture, ou tant qu'un bouton n'est pas encore visible,
+    // Les textes du panneau arrivent en fondu. Juste après l'ouverture, ou tant qu'un bouton est encore invisible,
     // un clic dessus ne compte pas : un double appui sur le flacon ne doit pas ajouter un article au panier par surprise.
+    // Dès qu'on voit le bouton apparaître, même pâle, il répond : sinon le client clique et rien ne se passe.
     // (Le délai compte aussi quand les animations sont coupées : les boutons sont alors visibles tout de suite.)
     panneau.addEventListener('click', (e) => {
       const bloc = (e.target as HTMLElement).closest<HTMLElement>('.showcase__text > *');
@@ -476,7 +477,7 @@ const decor = { grand: await webp(decorPhoto, 1100, 62), petit: await webp(decor
       // le second appui peut attendre son tour pendant que la vue s'ouvre.
       const maintenant = performance.now();
       const geste = e.timeStamp > 0 && e.timeStamp <= maintenant ? e.timeStamp : maintenant;
-      if (bloc && (geste - ouvertA < 700 || Number(getComputedStyle(bloc).opacity) < 0.5)) {
+      if (bloc && (geste - ouvertA < 700 || Number(getComputedStyle(bloc).opacity) < 0.05)) {
         e.preventDefault();
         e.stopPropagation();
       }

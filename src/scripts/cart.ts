@@ -202,11 +202,20 @@ export function render() {
 
 /* ---------- Tiroirs ---------- */
 let lastFocus: HTMLElement | null = null;
+let openedAt = -Infinity; // instant de la dernière ouverture d'un tiroir
+const DOUBLE_CLIC = 500; // ms : le second clic d'un double-clic arrive dans ce délai
+
+/** L'heure du geste lui-même, pas celle où la page a eu le temps de s'en occuper. */
+function heureDuGeste(e: Event) {
+  const maintenant = performance.now();
+  return e.timeStamp > 0 && e.timeStamp <= maintenant ? e.timeStamp : maintenant;
+}
 
 export function openDrawer(id: string) {
   const drawer = document.getElementById(id);
   if (!drawer) return;
   closeDrawers(false);
+  openedAt = performance.now();
   lastFocus = document.activeElement as HTMLElement | null;
   drawer.classList.add('is-open');
   drawer.removeAttribute('inert');
@@ -286,6 +295,21 @@ export function initCart() {
   if (ready) return;
   ready = true;
 
+  // Double-clic sur « Ajouter » ou sur l'icône du panier : le second clic tombe sur le tiroir qui vient de s'ouvrir
+  // (le fond sombre, « Supprimer », « Commander »…). Il ne compte pas : sinon le panier se referme aussitôt,
+  // ou l'article à peine ajouté disparaît. En phase de capture, pour passer avant tout le reste.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const t = e.target as HTMLElement;
+      if (heureDuGeste(e) - openedAt < DOUBLE_CLIC && (t.closest?.('.drawer') || t.classList?.contains('scrim'))) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
+
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
 
@@ -351,4 +375,12 @@ export function initCart() {
   });
 
   render();
+
+  // Les clics sur « Ajouter » arrivés avant ce script (gardés par le petit script de l'en-tête) : on les rejoue.
+  const w = window as unknown as { __clicsTot?: HTMLElement[]; __finClicsTot?: () => void };
+  w.__finClicsTot?.();
+  const enAttente = (w.__clicsTot ?? []).filter((el) => el.isConnected);
+  w.__clicsTot = undefined;
+  document.querySelectorAll('[data-add][aria-busy]').forEach((el) => el.removeAttribute('aria-busy'));
+  enAttente.forEach((el) => el.click());
 }
