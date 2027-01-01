@@ -12,6 +12,7 @@ import Icon from './Icon.astro';
 import dust from '../assets/dust.png';
 import flaconPhoto from '../assets/photos/flacon.png';
 import flaconOuvert from '../assets/showcase/flacon-ouvert.png';
+import decorPhoto from '../assets/showcase/decor.webp';
 import habillage from '../assets/showcase/3d/flacon-habillage.png';
 import dorure from '../assets/showcase/3d/etiquette-couleur.png';
 import masque from '../assets/showcase/3d/etiquette-masque.png';
@@ -38,15 +39,17 @@ const textures = {
   'dorure-s': await webp(dorure, 684, 86),
   'masque-s': await webp(masque, 684, 86),
 };
+// Le décor derrière le flacon (la photo du kit, floutée : voir scripts/decor.mjs). Deux tailles, comme les textures.
+const decor = { grand: await webp(decorPhoto, 1100, 62), petit: await webp(decorPhoto, 820, 60) };
 ---
 <section
   class="showcase"
   data-showcase
   data-texte={elixir.name.toUpperCase()}
+  style={`--decor: url(${decor.grand}); --decor-s: url(${decor.petit})`}
   {...Object.fromEntries(Object.entries(textures).map(([k, v]) => [`data-${k}`, v]))}
 >
   <Image format="avif" class="dust dust--tl" src={dust} alt="" width={560} quality={45} loading="eager" />
-  <Image format="avif" class="dust dust--br" src={dust} alt="" width={560} quality={45} loading="eager" />
   <canvas class="showcase__canvas" data-showcase-canvas aria-hidden="true"></canvas>
 
   <div class="wrap showcase__in">
@@ -184,6 +187,9 @@ const textures = {
   .showcase__stage { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); justify-items: center; min-width: 0; height: clamp(330px, 46vh, 560px); height: clamp(330px, 46svh, 560px); }
   /* Le halo doré passe derrière tout le reste (z-index négatif) : il éclaire le fond, pas le flacon noir. */
   .showcase__stage::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 45%; width: min(170%, 800px); aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(212, 165, 55, 0.21), rgba(212, 165, 55, 0.07) 46%, transparent 72%); pointer-events: none; }
+  /* Le décor : la photo du kit, floue, derrière le flacon. Il suit la taille du flacon et se perd dans le noir sur ses bords. */
+  .showcase__stage::after { content: ''; position: absolute; z-index: -2; left: 50%; top: 50%; height: 130%; aspect-ratio: 1; transform: translate(-46%, -50%); background: var(--decor-s) center / 100% 100% no-repeat; pointer-events: none; }
+  @media (min-width: 960px) { .showcase__stage::after { background-image: var(--decor); } }
   .showcase__item { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; row-gap: 14px; height: 100%; border-radius: var(--r-lg); -webkit-tap-highlight-color: transparent; }
   .showcase__poster { display: block; height: 100%; width: auto; max-width: none; min-height: 0; aspect-ratio: 1086 / 1448; transition: opacity 0.4s; user-select: none; -webkit-user-drag: none; }
   .showcase[data-ready='webgl'] .showcase__poster { opacity: 0; }
@@ -203,8 +209,8 @@ const textures = {
     .showcase__cta { order: 4; margin-top: 0; }
     .showcase__trust { order: 5; margin-top: 0; }
     .showcase__copy > .lead { order: 6; }
-    /* Le texte d'accroche se retrouve en bas, sur la poussière dorée du coin : on l'estompe pour qu'il se lise sans effort. */
-    .showcase .dust--br { opacity: 0.35; }
+    /* Le décor ne remonte pas derrière le titre. */
+    .showcase__stage::after { -webkit-mask-image: linear-gradient(to bottom, transparent 10%, #000 25%); mask-image: linear-gradient(to bottom, transparent 10%, #000 25%); }
   }
   @media (max-width: 520px) { .showcase__cta .btn { width: 100%; } }
   @media (min-width: 960px) {

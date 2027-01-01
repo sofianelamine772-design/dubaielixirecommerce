@@ -15,7 +15,6 @@ import { faqSchema } from '../lib/schema';
 const hero = products[0];
 const posts = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const faq = generalFaq.slice(0, 5);
-const words = ['Pousse', 'Soin', 'Parfum', 'Cheveux', 'Barbe', 'Derma roller', 'Oud & ambre'];
 
 const pillars = [
   { icon: 'sprout', title: 'Pousse accompagnée', text: 'Des huiles reconnues, massées chaque soir là où le poil prend racine.' },
@@ -32,13 +31,6 @@ const pillars = [
 
   <!-- HERO : texte d'accroche + flacon 3D qui s'ouvre -->
   <ElixirShowcase />
-
-  <!-- BANDEAU -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      {[...words, ...words, ...words, ...words].map((w) => <span>{w}</span>)}
-    </div>
-  </div>
 
   <!-- PRODUITS -->
   <section class="section" id="boutique">

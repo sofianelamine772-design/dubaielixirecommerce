@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "telegram": "node --env-file=.env scripts/telegram.mjs",
     "photos": "npx -y tsx scripts/photos.mts",
-    "flacon3d": "node scripts/flacon3d.mjs"
+    "flacon3d": "node scripts/flacon3d.mjs",
+    "decor": "node scripts/decor.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
