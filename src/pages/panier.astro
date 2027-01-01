@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import PaymentLogos from '../components/PaymentLogos.astro';
+import CartTip from '../components/CartTip.astro';
 import { products } from '../data/products';
 ---
 <Base title="Votre panier" description="Votre panier Dubai Elixir." noindex>
@@ -25,6 +26,7 @@ import { products } from '../data/products';
             <div class="ship__track"><div class="ship__bar" data-ship-bar></div></div>
           </div>
           <ul data-cart-lines></ul>
+          <CartTip />
           <p style="margin-top:22px"><a class="link" href="/boutique/">Continuer mes achats</a></p>
         </div>
         <aside class="summary">

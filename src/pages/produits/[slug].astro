@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Faq from '../../components/Faq.astro';
@@ -21,6 +22,10 @@ const crumbs = [
   { name: p.name, href: `/produits/${p.slug}/` },
 ];
 const icons = ['sprout', 'sparkle', 'shield', 'flame'];
+
+// Articles conseils : d'abord ceux qui parlent de ce produit, puis les plus récents.
+const articles = (await getCollection('journal')).sort((a, b) => +b.data.date - +a.data.date);
+const conseils = [...articles.filter((a) => a.data.product === p.slug), ...articles.filter((a) => a.data.product !== p.slug)].slice(0, 3);
 ---
 <Base title={p.seoTitle} description={p.seoDescription} image={img} type="product" crumbs={crumbs} schema={[productSchema(p), faqSchema(p.faq)]}>
   <link slot="head" rel="preload" as="image" href={img} />
@@ -207,6 +212,25 @@ const icons = ['sprout', 'sparkle', 'shield', 'flame'];
         <h2>À propos de {p.name}</h2>
       </div>
       <div data-reveal><Faq items={p.faq} open /></div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Nos conseils</p>
+        <h2>Les guides à lire</h2>
+      </div>
+      <div class="tiles">
+        {conseils.map((a) => (
+          <a class="tile" href={`/journal/${a.id}/`} data-reveal>
+            <span class="kicker">{a.data.category} · {a.data.readingTime} min</span>
+            <h3>{a.data.title}</h3>
+            <p>{a.data.description}</p>
+            <span class="link" style="justify-self:start;margin-top:6px">Lire l’article <Icon name="arrow" width="16" height="16" /></span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 

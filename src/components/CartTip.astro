@@ -1,0 +1,20 @@
+---
+/**
+ * Conseil du panier : quand un kit revient moins cher que ce que le client a choisi, ou qu'un coffret lui offre
+ * la livraison, on le lui propose (voir « conseil » dans scripts/cart.ts). Les prix viennent du catalogue.
+ */
+import { getProduct, productImage } from '../data/products';
+
+const offre = (slug: string) => {
+  const p = getProduct(slug);
+  const v = p.variants[0];
+  return { id: `${p.slug}:${v.id}`, slug: p.slug, name: p.name, variant: v.label, price: v.price, image: productImage(p) };
+};
+const offres = {
+  elixir: offre('elixir-de-pousse'),
+  roller: offre('derma-roller'),
+  kit: offre('kit-pousse-complet'),
+  duo: offre('duo-rituel'),
+};
+---
+<div class="tip" data-cart-tip data-offres={JSON.stringify(offres)} hidden></div>

@@ -19,6 +19,8 @@ const { title, description = site.description, image = '/og-default.jpg', type =
 
 const abs = (p: string) => new URL(p, site.url).href;
 const canonical = abs(Astro.url.pathname);
+// Les aperçus de partage (Snapchat, TikTok, WhatsApp, Facebook) ne lisent pas tous l'AVIF : on leur donne la copie JPG.
+const partage = abs(image.replace(/\.avif$/, '.jpg'));
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 
 const org = {
@@ -69,11 +71,12 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image" content={partage} />
+    <meta property="og:image:alt" content={fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={abs(image)} />
+    <meta name="twitter:image" content={partage} />
 
     <script type="application/ld+json" set:html={jsonLd} />
     <script is:inline>document.documentElement.classList.add('js');</script>

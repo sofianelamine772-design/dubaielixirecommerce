@@ -60,6 +60,85 @@ export function clear() {
   save();
 }
 
+/* ---------- Conseil du panier ---------- */
+type Offre = Omit<CartItem, 'qty'>;
+type Conseil = { titre: string; texte: string; bouton: string; retirer: string[]; ajouter: Offre };
+let offres: Record<'elixir' | 'roller' | 'kit' | 'duo', Offre> | null | undefined;
+let conseilCourant: Conseil | null = null;
+
+/**
+ * Propose le kit ou le coffret quand il est plus avantageux que ce qui est dans le panier :
+ * élixir seul ou roller seul → le kit ; élixir + roller → le kit (moins cher) ; le kit → le Duo (2ᵉ élixir, livraison offerte).
+ * Tous les montants annoncés sont calculés, livraison comprise.
+ */
+function conseil(): Conseil | null {
+  if (offres === undefined) {
+    try {
+      offres = JSON.parse(document.querySelector<HTMLElement>('[data-cart-tip]')?.dataset.offres || 'null');
+    } catch {
+      offres = null;
+    }
+  }
+  if (!offres || !items.length) return null;
+  const { elixir, roller, kit, duo } = offres;
+  const a = (o: Offre) => items.some((i) => i.id === o.id);
+  if (a(duo)) return null;
+
+  const seuil = site.shipping.freeFrom;
+  const avecPort = (sub: number) => sub + (sub >= seuil ? 0 : site.shipping.relayRate);
+  const sub = subtotal();
+  const apres = (retirer: Offre[], ajouter: Offre) => sub - retirer.reduce((n, o) => n + o.price, 0) + ajouter.price;
+  const ecart = (retirer: Offre[], ajouter: Offre) => avecPort(apres(retirer, ajouter)) - avecPort(sub);
+
+  if (a(kit)) {
+    const d = ecart([kit], duo);
+    if (d <= 0) return null;
+    const portOffert = sub < seuil && apres([kit], duo) >= seuil;
+    return {
+      titre: portOffert ? `Un 2ᵉ élixir et la livraison offerte pour ${euro(d)} de plus` : `Un 2ᵉ élixir pour ${euro(d)} de plus`,
+      texte: `${duo.name} : deux élixirs et le derma roller, ${euro(duo.price)}.`,
+      bouton: 'Passer au Duo',
+      retirer: [kit.id],
+      ajouter: duo,
+    };
+  }
+  const separes = `${euro(kit.price)} au lieu de ${euro(elixir.price + roller.price)}`;
+  if (a(elixir) && a(roller)) {
+    return {
+      titre: `Prenez-les en kit : ${euro(elixir.price + roller.price - kit.price)} d’économie`,
+      texte: `${kit.name} : le même élixir et le même roller, ${separes}.`,
+      bouton: 'Passer au kit',
+      retirer: [elixir.id, roller.id],
+      ajouter: kit,
+    };
+  }
+  if (a(elixir) || a(roller)) {
+    const present = a(elixir) ? elixir : roller;
+    const d = ecart([present], kit);
+    if (d <= 0) return null;
+    return {
+      titre: a(elixir) ? `Ajoutez le derma roller pour ${euro(d)}` : `Ajoutez l’élixir pour ${euro(d)}`,
+      texte: `${kit.name} : l’élixir et le roller réunis, ${separes}.`,
+      bouton: 'Passer au kit',
+      retirer: [present.id],
+      ajouter: kit,
+    };
+  }
+  return null;
+}
+
+/** Remplace les articles du conseil par le kit ou le coffret proposé. */
+function appliquerConseil() {
+  const c = conseilCourant;
+  if (!c) return;
+  for (const id of c.retirer) {
+    const ligne = items.find((i) => i.id === id);
+    if (ligne) ligne.qty -= 1;
+  }
+  items = items.filter((i) => i.qty > 0);
+  add({ ...c.ajouter, qty: 1 });
+}
+
 function lineHtml(i: CartItem) {
   const url = `/produits/${encodeURIComponent(i.slug)}/`;
   return `<li class="line">
@@ -108,6 +187,15 @@ export function render() {
         : '<strong>Livraison offerte</strong> sur cette commande ✦';
   });
   all('[data-ship-bar]').forEach((el) => (el.style.width = `${Math.min(100, (sub / site.shipping.freeFrom) * 100)}%`));
+
+  conseilCourant = conseil();
+  all('[data-cart-tip]').forEach((el) => {
+    const c = conseilCourant;
+    el.hidden = !c;
+    el.innerHTML = c
+      ? `<p class="tip__titre">${esc(c.titre)}</p><p class="tip__texte">${esc(c.texte)}</p><button type="button" class="btn btn--sm" data-cart-swap>${esc(c.bouton)}</button>`
+      : '';
+  });
 
   document.dispatchEvent(new CustomEvent('cart:change'));
 }
@@ -230,6 +318,7 @@ export function initCart() {
     }
     const rm = t.closest<HTMLElement>('[data-remove]');
     if (rm) return setQty(rm.dataset.remove!, 0);
+    if (t.closest('[data-cart-swap]')) return appliquerConseil();
 
     const opener = t.closest<HTMLElement>('[data-drawer-open]');
     if (opener) {

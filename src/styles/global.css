@@ -106,7 +106,19 @@ em.gold, em { font-style: normal; }
 .link:hover { border-color: var(--gold); gap: 12px; }
 
 /* ---------- Barre d'annonce ---------- */
-.announce { background: var(--gold-grad); color: #0a0803; font-size: 0.86rem; font-weight: 600; letter-spacing: 0; text-align: center; height: 38px; overflow: hidden; position: relative; }
+/* De l'or poli, comme la bague du flacon : une bande bombée (clair en haut, creux bronze, reflet en bas),
+   deux grands reflets sur la longueur, et un éclat de lumière qui la traverse de temps en temps. */
+.announce {
+  color: #1c1000; font-size: 0.86rem; font-weight: 700; letter-spacing: 0; text-align: center; height: 38px; overflow: hidden; position: relative; isolation: isolate;
+  background:
+    linear-gradient(100deg, rgba(84, 50, 2, 0.5) 0%, rgba(84, 50, 2, 0) 8%, rgba(255, 247, 220, 0.6) 19%, rgba(255, 247, 220, 0) 31%, rgba(84, 50, 2, 0) 69%, rgba(255, 247, 220, 0.6) 81%, rgba(255, 247, 220, 0) 92%, rgba(84, 50, 2, 0.5) 100%),
+    linear-gradient(180deg, #fff3c4 0%, #fbdc83 15%, #f0bd50 40%, #dca131 57%, #f3c961 80%, #b47d1c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 235, 0.9), inset 0 -1px 0 rgba(72, 42, 2, 0.65);
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.55);
+}
+.announce::after { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 32%; background: linear-gradient(100deg, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 78%); transform: translateX(-110%); animation: announce-eclat 7s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite; pointer-events: none; }
+@keyframes announce-eclat { 0% { transform: translateX(-110%); } 42%, 100% { transform: translateX(330%); } }
+@media (prefers-reduced-motion: reduce) { .announce::after { display: none; } }
 .announce li { position: absolute; inset: 0; display: grid; place-items: center; padding-inline: 12px; opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.5s var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .announce li.is-on { opacity: 1; transform: none; }
 
@@ -166,6 +178,12 @@ em.gold, em { font-style: normal; }
 .line__remove:hover { color: var(--danger); }
 .cart-empty { text-align: center; padding: 56px 10px; display: grid; gap: 18px; justify-items: center; }
 .cart-empty svg { width: 54px; height: 54px; color: var(--gold); opacity: 0.8; }
+/* Conseil du panier (passer au kit, au coffret) */
+.tip { margin: 16px 0 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(135deg, rgba(212, 165, 55, 0.13), rgba(212, 165, 55, 0.03)); display: grid; gap: 8px; }
+.tip[hidden] { display: none; }
+.tip__titre { font-weight: 600; color: var(--gold-light); line-height: 1.35; }
+.tip__texte { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+.tip .btn { justify-self: start; margin-top: 2px; }
 .totals { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.05rem; }
 .totals strong { font-size: 1.3rem; font-weight: 600; }
 .fineprint { font-size: 0.82rem; color: var(--muted); text-align: center; }

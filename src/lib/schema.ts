@@ -43,6 +43,21 @@ export const productSchema = (p: Product) => {
           currency: 'EUR',
         },
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'FR' },
+        // Expédié sous 24 h, livré en 2 à 4 jours ouvrés (voir la page Livraison et retours).
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 4, unitCode: 'DAY' },
+        },
+      },
+      // Droit de rétractation : 14 jours, produit non ouvert, retour par colis.
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'FR',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        merchantReturnLink: abs('/livraison-retours/'),
       },
     })),
   };

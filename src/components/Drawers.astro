@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import PaymentLogos from './PaymentLogos.astro';
+import CartTip from './CartTip.astro';
 import { site, nav } from '../config';
 ---
 <div class="scrim"></div>
@@ -24,6 +25,7 @@ import { site, nav } from '../config';
       <a class="btn" href="/boutique/">Voir la boutique</a>
     </div>
     <ul data-cart-lines></ul>
+    <CartTip />
   </div>
 
   <div class="drawer__foot" data-cart-filled hidden>

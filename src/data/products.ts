@@ -91,7 +91,7 @@ export const products: Product[] = [
     image: '/produits/ambiance-salon.avif',
     gallery: ['/produits/ambiance-salon.avif', '/produits/ambiance-miroir.avif', '/produits/kit-usage.avif'],
     art: { kind: 'bottle', liquid: '#c98a1e', glow: '#d4a537' },
-    seoTitle: 'Élixir de Pousse cheveux et barbe | Huile de pousse parfumée',
+    seoTitle: 'Huile de pousse barbe et cheveux : Élixir de Pousse 30 ml',
     seoDescription:
       'Élixir de Pousse Dubai Elixir : huile de pousse parfumée pour cheveux et barbe. Nourrit le poil et la fibre, apporte de la densité visuelle et un sillage oriental.',
     intro:
